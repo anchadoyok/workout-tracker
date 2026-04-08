@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Workout Tracker — Ancha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f11;
+  --surface: #1a1a1e;
+  --surface2: #222228;
+  --border: #2e2e36;
+  --accent: #b5f542;
+  --accent-dim: #8ab832;
+  --accent-bg: #1c2410;
+  --text: #f0f0ee;
+  --muted: #7a7a80;
+  --muted2: #4a4a52;
+  --done-bg: #131c08;
+  --done-border: #4a7a10;
+  --red: #ff5c5c;
+  --amber: #ffb84d;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); }
+body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; padding: 0 0 80px; }
+
+/* NAV */
+.nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 14px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 100; }
+.nav-title { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
+.nav-date { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+.nav-arrows { display: flex; gap: 4px; }
+.nav-arrows button { background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 30px; height: 30px; border-radius: 6px; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+.nav-arrows button:active { background: var(--surface2); }
+
+/* RING HERO */
+.hero { padding: 24px 20px 20px; display: flex; align-items: center; gap: 20px; }
+.ring-wrap { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
+.ring-wrap svg { transform: rotate(-90deg); }
+.ring-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--accent); }
+.hero-text .big { font-size: 24px; font-weight: 600; color: var(--text); line-height: 1.1; }
+.hero-text .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.hero-text .streak { display: inline-block; margin-top: 8px; font-family: var(--mono); font-size: 11px; background: var(--accent-bg); color: var(--accent); border: 1px solid var(--done-border); border-radius: 4px; padding: 2px 8px; }
+
+/* STAT ROW */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 20px 20px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.stat .s-val { font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--text); }
+.stat .s-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+
+/* SECTION */
+.section { padding: 0 20px 20px; }
+.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.section-title { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+.section-badge { font-family: var(--mono); font-size: 11px; color: var(--accent-dim); }
+
+/* HOUR CARDS */
+.hour-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.hour-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; transition: border-color 0.2s, background 0.2s; }
+.hour-card.done { background: var(--done-bg); border-color: var(--done-border); }
+.hour-card.future { opacity: 0.35; }
+.hour-lbl { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+.hour-card.done .hour-lbl { color: var(--accent-dim); }
+.done-tick { width: 14px; height: 14px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.done-tick::after { content: ''; width: 7px; height: 5px; border-left: 2px solid var(--bg); border-bottom: 2px solid var(--bg); transform: rotate(-45deg) translateY(-1px); display: block; }
+.ex-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; }
+.cb { width: 16px; height: 16px; border: 1.5px solid var(--muted2); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+.cb.checked { background: var(--accent); border-color: var(--accent); }
+.cb.checked::after { content: ''; width: 8px; height: 6px; border-left: 2px solid var(--bg); border-bottom: 2px solid var(--bg); transform: rotate(-45deg) translateY(-1px); display: block; }
+.ex-name { font-size: 12px; color: var(--text); flex: 1; }
+.ex-rep { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+/* TABS */
+.tabs { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; width: fit-content; margin-bottom: 14px; }
+.tab { padding: 6px 18px; font-size: 12px; font-family: var(--mono); background: transparent; border: none; cursor: pointer; color: var(--muted); letter-spacing: 0.05em; }
+.tab.active { background: var(--surface2); color: var(--accent); }
+
+/* BAR CHART */
+.bar-chart { display: flex; flex-direction: column; gap: 7px; }
+.bar-row { display: flex; align-items: center; gap: 10px; }
+.bar-lbl { font-family: var(--mono); font-size: 11px; color: var(--muted); width: 26px; text-align: right; flex-shrink: 0; }
+.bar-track { flex: 1; background: var(--surface2); border-radius: 3px; height: 12px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+.bar-fill.low { background: var(--muted2); }
+.bar-val { font-family: var(--mono); font-size: 11px; color: var(--muted); width: 36px; flex-shrink: 0; }
+
+/* SETTINGS */
+.settings-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.setting-row { display: flex; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); gap: 12px; }
+.setting-row:last-child { border-bottom: none; }
+.setting-icon { width: 32px; height: 32px; background: var(--accent-bg); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.setting-info { flex: 1; }
+.setting-name { font-size: 14px; color: var(--text); }
+.setting-hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.rep-input { width: 60px; padding: 6px 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--accent); font-family: var(--mono); font-size: 14px; text-align: center; }
+.rep-input:focus { outline: none; border-color: var(--accent-dim); }
+
+/* SAVE BTN */
+.btn-save { width: 100%; margin-top: 12px; padding: 13px; background: var(--accent); color: var(--bg); border: none; border-radius: 10px; font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; cursor: pointer; text-transform: uppercase; transition: opacity 0.15s; }
+.btn-save:active { opacity: 0.8; }
+
+/* SHORTCUTS CARD */
+.shortcut-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.shortcut-steps { list-style: none; counter-reset: steps; }
+.shortcut-steps li { counter-increment: steps; display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted); line-height: 1.5; }
+.shortcut-steps li:last-child { border-bottom: none; }
+.shortcut-steps li::before { content: counter(steps); font-family: var(--mono); font-size: 11px; color: var(--accent); background: var(--accent-bg); border: 1px solid var(--done-border); width: 20px; height: 20px; border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.shortcut-steps li span { color: var(--text); }
+.shortcut-note { font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.6; background: var(--surface2); border-radius: 8px; padding: 10px 12px; border-left: 2px solid var(--accent-dim); }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--accent); color: var(--bg); font-family: var(--mono); font-size: 12px; padding: 10px 20px; border-radius: 8px; transition: transform 0.3s cubic-bezier(.4,0,.2,1); z-index: 999; white-space: nowrap; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* BOTTOM NAV */
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 1px solid var(--border); display: flex; }
+.bnav-item { flex: 1; padding: 10px 0 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; background: none; border: none; color: var(--muted); font-size: 10px; font-family: var(--mono); letter-spacing: 0.06em; text-transform: uppercase; transition: color 0.15s; }
+.bnav-item.active { color: var(--accent); }
+.bnav-icon { font-size: 18px; line-height: 1; }
+
+/* PAGES */
+.page { display: none; }
+.page.active { display: block; }
+
+@media (min-width: 480px) {
+  .hour-grid { grid-template-columns: repeat(3, 1fr); }
+  .stats { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-title">Workout ///</div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="nav-date" id="nav-date-lbl"></div>
+    <div class="nav-arrows">
+      <button onclick="changeDay(-1)">&#8249;</button>
+      <button onclick="changeDay(1)" id="btn-next">&#8250;</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: TODAY -->
+<div class="page active" id="page-today">
+  <div class="hero">
+    <div class="ring-wrap">
+      <svg width="80" height="80" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="32" fill="none" stroke="#2e2e36" stroke-width="7"/>
+        <circle id="ring-prog" cx="40" cy="40" r="32" fill="none" stroke="#b5f542" stroke-width="7"
+          stroke-linecap="round" stroke-dasharray="201.1" stroke-dashoffset="201.1"/>
+      </svg>
+      <div class="ring-center" id="ring-pct">0%</div>
+    </div>
+    <div class="hero-text">
+      <div class="big" id="hero-big">0 / 15</div>
+      <div class="sub">sesi selesai hari ini</div>
+      <div class="streak" id="hero-streak">streak 0 hari</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="s-val" id="s-reps">0</div><div class="s-lbl">total rep hari ini</div></div>
+    <div class="stat"><div class="s-val" id="s-week">0</div><div class="s-lbl">sesi minggu ini</div></div>
+    <div class="stat"><div class="s-val" id="s-month">0</div><div class="s-lbl">sesi bulan ini</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">Checklist per jam</div>
+      <div class="section-badge" id="hour-badge"></div>
+    </div>
+    <div class="hour-grid" id="hour-grid"></div>
+  </div>
+</div>
+
+<!-- PAGE: STATS -->
+<div class="page" id="page-stats">
+  <div style="padding:20px 20px 8px;">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('weekly',this)">Mingguan</button>
+      <button class="tab" onclick="switchTab('monthly',this)">Bulanan</button>
+    </div>
+    <div class="bar-chart" id="chart-area"></div>
+  </div>
+</div>
+
+<!-- PAGE: SETTINGS -->
+<div class="page" id="page-settings">
+  <div class="section" style="padding-top:20px;">
+    <div class="section-head"><div class="section-title">Pengaturan repetisi</div></div>
+    <div class="settings-card">
+      <div class="setting-row">
+        <div class="setting-icon">&#9675;</div>
+        <div class="setting-info"><div class="setting-name">Jumping jack</div><div class="setting-hint">repetisi per sesi</div></div>
+        <input class="rep-input" type="number" id="r-jj" min="1" max="200" value="10">
+      </div>
+      <div class="setting-row">
+        <div class="setting-icon">&#9651;</div>
+        <div class="setting-info"><div class="setting-name">Sit-up</div><div class="setting-hint">repetisi per sesi</div></div>
+        <input class="rep-input" type="number" id="r-su" min="1" max="200" value="10">
+      </div>
+      <div class="setting-row">
+        <div class="setting-icon">&#9633;</div>
+        <div class="setting-info"><div class="setting-name">Push-up</div><div class="setting-hint">repetisi per sesi</div></div>
+        <input class="rep-input" type="number" id="r-pu" min="1" max="200" value="10">
+      </div>
+    </div>
+    <button class="btn-save" onclick="saveReps()">Simpan</button>
+  </div>
+
+  <div class="section" style="padding-top:0;">
+    <div class="section-head"><div class="section-title">Reminder — iOS Shortcuts</div></div>
+    <div class="shortcut-card">
+      <ul class="shortcut-steps">
+        <li><span>Buka app <strong>Shortcuts</strong> di iPhone → tab <strong>Automation</strong></span></li>
+        <li><span>Tap <strong>+</strong> → <strong>New Automation</strong> → <strong>Time of Day</strong></span></li>
+        <li><span>Set waktu (misal 07.00), pilih <strong>Repeat: Hourly</strong>, sampai 21.00</span></li>
+        <li><span>Tap <strong>Next</strong> → <strong>Add Action</strong> → cari <strong>Show Notification</strong></span></li>
+        <li><span>Isi teks: <em>"Waktunya workout! Jumping jack, sit-up, push-up."</em></span></li>
+        <li><span>Matikan <strong>Ask Before Running</strong> → <strong>Done</strong></span></li>
+        <li><span>Notifikasi otomatis muncul di Apple Watch tiap jam.</span></li>
+      </ul>
+      <div class="shortcut-note">Gratis, tanpa aplikasi tambahan. Notifikasi muncul di iPhone dan Apple Watch secara bersamaan.</div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="bnav-item active" id="bnav-today" onclick="switchPage('today')">
+    <div class="bnav-icon">&#9632;</div>Today
+  </button>
+  <button class="bnav-item" id="bnav-stats" onclick="switchPage('stats')">
+    <div class="bnav-icon">&#9641;</div>Stats
+  </button>
+  <button class="bnav-item" id="bnav-settings" onclick="switchPage('settings')">
+    <div class="bnav-icon">&#9634;</div>Settings
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const HOURS = [];
+for (let h = 7; h <= 21; h++) HOURS.push(h);
+const EX_KEYS = ['jj', 'su', 'pu'];
+const EX_NAMES = ['Jumping jack', 'Sit-up', 'Push-up'];
+
+let currentOffset = 0;
+let activeTab = 'weekly';
+
+function loadData() {
+  try { return JSON.parse(localStorage.getItem('wt_data') || '{}'); } catch { return {}; }
+}
+function saveData(d) { localStorage.setItem('wt_data', JSON.stringify(d)); }
+function loadReps() {
+  try { return JSON.parse(localStorage.getItem('wt_reps') || '{"jj":10,"su":10,"pu":10}'); } catch { return {jj:10,su:10,pu:10}; }
+}
+function saveRepsData(r) { localStorage.setItem('wt_reps', JSON.stringify(r)); }
+
+function dateKey(offset) {
+  const d = new Date(); d.setDate(d.getDate() + offset);
+  return d.toISOString().slice(0, 10);
+}
+function formatDate(offset) {
+  const d = new Date(); d.setDate(d.getDate() + offset);
+  if (offset === 0) return 'Hari ini';
+  if (offset === -1) return 'Kemarin';
+  return d.toLocaleDateString('id-ID', {weekday:'short', day:'numeric', month:'short'});
+}
+function getCurrentHour() { return new Date().getHours(); }
+
+function getSlot(data, offset, h) {
+  const k = dateKey(offset);
+  if (!data[k]) data[k] = {};
+  if (!data[k][h]) data[k][h] = {jj:false, su:false, pu:false};
+  return data[k][h];
+}
+function slotDone(data, offset, h) {
+  const s = getSlot(data, offset, h);
+  return EX_KEYS.every(k => s[k]);
+}
+function countDone(data, offset) { return HOURS.filter(h => slotDone(data, offset, h)).length; }
+
+function toggleEx(h, ex) {
+  const data = loadData();
+  const slot = getSlot(data, currentOffset, h);
+  slot[ex] = !slot[ex];
+  saveData(data);
+  render();
+}
+
+function buildHourGrid() {
+  const data = loadData();
+  const reps = loadReps();
+  const curH = getCurrentHour();
+  const grid = document.getElementById('hour-grid');
+  grid.innerHTML = '';
+  HOURS.forEach(h => {
+    const slot = getSlot(data, currentOffset, h);
+    const done = slotDone(data, currentOffset, h);
+    const isFuture = currentOffset === 0 && h > curH;
+    const card = document.createElement('div');
+    card.className = 'hour-card' + (done ? ' done' : '') + (isFuture ? ' future' : '');
+    card.innerHTML = `<div class="hour-lbl"><span>${String(h).padStart(2,'0')}.00</span>${done ? '<div class="done-tick"></div>' : ''}</div>` +
+      EX_KEYS.map((k, i) => `
+        <div class="ex-row" onclick="toggleEx(${h},'${k}')">
+          <div class="cb ${slot[k] ? 'checked' : ''}"></div>
+          <span class="ex-name">${EX_NAMES[i]}</span>
+          <span class="ex-rep">${reps[k]}x</span>
+        </div>`).join('');
+    grid.appendChild(card);
+  });
+}
+
+function updateStats() {
+  const data = loadData();
+  const reps = loadReps();
+  const done = countDone(data, currentOffset);
+  const total = HOURS.length;
+  const pct = Math.round(done / total * 100);
+
+  document.getElementById('hero-big').textContent = done + ' / ' + total;
+  document.getElementById('ring-pct').textContent = pct + '%';
+  const circ = 201.1;
+  document.getElementById('ring-prog').style.strokeDashoffset = circ - (circ * pct / 100);
+
+  // Total reps hari ini
+  let totalReps = 0;
+  HOURS.forEach(h => {
+    const s = getSlot(data, currentOffset, h);
+    EX_KEYS.forEach(k => { if (s[k]) totalReps += reps[k]; });
+  });
+  document.getElementById('s-reps').textContent = totalReps;
+
+  // Streak
+  let streak = 0;
+  for (let i = currentOffset; i > currentOffset - 365; i--) {
+    const k = dateKey(i);
+    if (!data[k]) break;
+    const d = HOURS.filter(h => { if (!data[k][h]) return false; return EX_KEYS.every(ek => data[k][h][ek]); }).length;
+    if (d > 0) streak++; else break;
+  }
+  document.getElementById('hero-streak').textContent = 'streak ' + streak + ' hari';
+
+  // Week
+  let weekTotal = 0;
+  const today = new Date(); today.setDate(today.getDate() + currentOffset);
+  const dow = today.getDay();
+  const startOff = currentOffset - (dow === 0 ? 6 : dow - 1);
+  for (let i = 0; i < 7; i++) weekTotal += countDone(data, startOff + i);
+  document.getElementById('s-week').textContent = weekTotal;
+
+  // Month
+  let monthTotal = 0;
+  for (let i = 0; i < 30; i++) monthTotal += countDone(data, currentOffset - i);
+  document.getElementById('s-month').textContent = monthTotal;
+
+  document.getElementById('hour-badge').textContent = done + '/' + total + ' selesai';
+}
+
+function buildWeeklyChart() {
+  const data = loadData();
+  const days = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+  const today = new Date(); today.setDate(today.getDate() + currentOffset);
+  const dow = today.getDay();
+  const startOff = currentOffset - (dow === 0 ? 6 : dow - 1);
+  let html = '';
+  for (let i = 0; i < 7; i++) {
+    const off = startOff + i;
+    const done = countDone(data, off);
+    const pct = Math.round(done / HOURS.length * 100);
+    html += `<div class="bar-row"><span class="bar-lbl">${days[i]}</span><div class="bar-track"><div class="bar-fill ${pct < 20 ? 'low' : ''}" style="width:${pct}%"></div></div><span class="bar-val">${done}/${HOURS.length}</span></div>`;
+  }
+  document.getElementById('chart-area').innerHTML = html;
+}
+
+function buildMonthlyChart() {
+  const data = loadData();
+  let html = '';
+  for (let w = 3; w >= 0; w--) {
+    let total = 0;
+    for (let d = 0; d < 7; d++) total += countDone(data, currentOffset - (w * 7) - (6 - d));
+    const maxPossible = 7 * HOURS.length;
+    const pct = Math.round(total / maxPossible * 100);
+    const label = 'M' + (4 - w);
+    html += `<div class="bar-row"><span class="bar-lbl">${label}</span><div class="bar-track"><div class="bar-fill ${pct < 20 ? 'low' : ''}" style="width:${pct}%"></div></div><span class="bar-val">${pct}%</span></div>`;
+  }
+  document.getElementById('chart-area').innerHTML = html;
+}
+
+function switchTab(t, btn) {
+  activeTab = t;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (t === 'weekly') buildWeeklyChart(); else buildMonthlyChart();
+}
+
+function saveReps() {
+  const jj = parseInt(document.getElementById('r-jj').value) || 10;
+  const su = parseInt(document.getElementById('r-su').value) || 10;
+  const pu = parseInt(document.getElementById('r-pu').value) || 10;
+  saveRepsData({jj, su, pu});
+  showToast('Tersimpan: JJ ' + jj + 'x · SU ' + su + 'x · PU ' + pu + 'x');
+  render();
+}
+
+function changeDay(d) {
+  if (d > 0 && currentOffset >= 0) return;
+  currentOffset += d;
+  document.getElementById('btn-next').disabled = currentOffset >= 0;
+  render();
+}
+
+function switchPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  document.getElementById('bnav-' + p).classList.add('active');
+  if (p === 'stats') { if (activeTab === 'weekly') buildWeeklyChart(); else buildMonthlyChart(); }
+  if (p === 'settings') loadRepInputs();
+}
+
+function loadRepInputs() {
+  const reps = loadReps();
+  document.getElementById('r-jj').value = reps.jj;
+  document.getElementById('r-su').value = reps.su;
+  document.getElementById('r-pu').value = reps.pu;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function render() {
+  document.getElementById('nav-date-lbl').textContent = formatDate(currentOffset);
+  buildHourGrid();
+  updateStats();
+  const activePage = document.querySelector('.page.active')?.id;
+  if (activePage === 'page-stats') { if (activeTab === 'weekly') buildWeeklyChart(); else buildMonthlyChart(); }
+}
+
+render();
+</script>
+</body>
+</html>
