@@ -6,6 +6,7 @@
 <title>Workout Tracker — Ancha</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   --bg: #0f0f11;
@@ -20,8 +21,6 @@
   --muted2: #4a4a52;
   --done-bg: #131c08;
   --done-border: #4a7a10;
-  --red: #ff5c5c;
-  --amber: #ffb84d;
   --mono: 'DM Mono', monospace;
   --sans: 'DM Sans', sans-serif;
 }
@@ -29,7 +28,6 @@
 html { background: var(--bg); }
 body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; padding: 0 0 80px; }
 
-/* NAV */
 .nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 14px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 100; }
 .nav-title { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
 .nav-date { font-size: 12px; color: var(--muted); font-family: var(--mono); }
@@ -37,7 +35,6 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
 .nav-arrows button { background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 30px; height: 30px; border-radius: 6px; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; }
 .nav-arrows button:active { background: var(--surface2); }
 
-/* RING HERO */
 .hero { padding: 24px 20px 20px; display: flex; align-items: center; gap: 20px; }
 .ring-wrap { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
 .ring-wrap svg { transform: rotate(-90deg); }
@@ -46,19 +43,16 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
 .hero-text .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
 .hero-text .streak { display: inline-block; margin-top: 8px; font-family: var(--mono); font-size: 11px; background: var(--accent-bg); color: var(--accent); border: 1px solid var(--done-border); border-radius: 4px; padding: 2px 8px; }
 
-/* STAT ROW */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 20px 20px; }
 .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
 .stat .s-val { font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--text); }
 .stat .s-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
 
-/* SECTION */
 .section { padding: 0 20px 20px; }
 .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .section-title { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
 .section-badge { font-family: var(--mono); font-size: 11px; color: var(--accent-dim); }
 
-/* HOUR CARDS */
 .hour-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .hour-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; transition: border-color 0.2s, background 0.2s; }
 .hour-card.done { background: var(--done-bg); border-color: var(--done-border); }
@@ -74,12 +68,10 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
 .ex-name { font-size: 12px; color: var(--text); flex: 1; }
 .ex-rep { font-family: var(--mono); font-size: 11px; color: var(--muted); }
 
-/* TABS */
 .tabs { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; width: fit-content; margin-bottom: 14px; }
 .tab { padding: 6px 18px; font-size: 12px; font-family: var(--mono); background: transparent; border: none; cursor: pointer; color: var(--muted); letter-spacing: 0.05em; }
 .tab.active { background: var(--surface2); color: var(--accent); }
 
-/* BAR CHART */
 .bar-chart { display: flex; flex-direction: column; gap: 7px; }
 .bar-row { display: flex; align-items: center; gap: 10px; }
 .bar-lbl { font-family: var(--mono); font-size: 11px; color: var(--muted); width: 26px; text-align: right; flex-shrink: 0; }
@@ -88,7 +80,6 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
 .bar-fill.low { background: var(--muted2); }
 .bar-val { font-family: var(--mono); font-size: 11px; color: var(--muted); width: 36px; flex-shrink: 0; }
 
-/* SETTINGS */
 .settings-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
 .setting-row { display: flex; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); gap: 12px; }
 .setting-row:last-child { border-bottom: none; }
@@ -99,11 +90,10 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
 .rep-input { width: 60px; padding: 6px 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--accent); font-family: var(--mono); font-size: 14px; text-align: center; }
 .rep-input:focus { outline: none; border-color: var(--accent-dim); }
 
-/* SAVE BTN */
 .btn-save { width: 100%; margin-top: 12px; padding: 13px; background: var(--accent); color: var(--bg); border: none; border-radius: 10px; font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; cursor: pointer; text-transform: uppercase; transition: opacity 0.15s; }
 .btn-save:active { opacity: 0.8; }
+.btn-save:disabled { opacity: 0.4; cursor: not-allowed; }
 
-/* SHORTCUTS CARD */
 .shortcut-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
 .shortcut-steps { list-style: none; counter-reset: steps; }
 .shortcut-steps li { counter-increment: steps; display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted); line-height: 1.5; }
@@ -112,27 +102,75 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
 .shortcut-steps li span { color: var(--text); }
 .shortcut-note { font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.6; background: var(--surface2); border-radius: 8px; padding: 10px 12px; border-left: 2px solid var(--accent-dim); }
 
-/* TOAST */
-.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--accent); color: var(--bg); font-family: var(--mono); font-size: 12px; padding: 10px 20px; border-radius: 8px; transition: transform 0.3s cubic-bezier(.4,0,.2,1); z-index: 999; white-space: nowrap; }
-.toast.show { transform: translateX(-50%) translateY(0); }
+/* CONFIG OVERLAY */
+.config-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.config-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; width: 100%; max-width: 420px; }
+.config-box h2 { font-family: var(--mono); font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+.config-box p { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
+.config-field { margin-bottom: 14px; }
+.config-field label { display: block; font-size: 12px; color: var(--muted); font-family: var(--mono); margin-bottom: 6px; }
+.config-field input { width: 100%; padding: 10px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: var(--mono); font-size: 12px; }
+.config-field input:focus { outline: none; border-color: var(--accent-dim); }
+.config-field input::placeholder { color: var(--muted2); }
+.config-hint { font-size: 11px; color: var(--muted2); margin-top: 5px; line-height: 1.5; }
 
-/* BOTTOM NAV */
+/* STATUS BAR */
+.status-bar { display: flex; align-items: center; gap: 8px; padding: 8px 20px; font-size: 11px; font-family: var(--mono); color: var(--muted); border-bottom: 1px solid var(--border); }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted2); flex-shrink: 0; }
+.status-dot.online { background: var(--accent); }
+.status-dot.syncing { background: var(--accent-dim); animation: pulse 1s infinite; }
+.status-dot.error { background: #ff5c5c; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--accent); color: var(--bg); font-family: var(--mono); font-size: 12px; padding: 10px 20px; border-radius: 8px; transition: transform 0.3s cubic-bezier(.4,0,.2,1); z-index: 999; white-space: nowrap; max-width: 90vw; text-align: center; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.error { background: #ff5c5c; color: #fff; }
+
 .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 1px solid var(--border); display: flex; }
 .bnav-item { flex: 1; padding: 10px 0 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; background: none; border: none; color: var(--muted); font-size: 10px; font-family: var(--mono); letter-spacing: 0.06em; text-transform: uppercase; transition: color 0.15s; }
 .bnav-item.active { color: var(--accent); }
 .bnav-icon { font-size: 18px; line-height: 1; }
 
-/* PAGES */
 .page { display: none; }
 .page.active { display: block; }
 
+.loading-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 150; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; }
+.loading-overlay.hidden { display: none; }
+.loading-text { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.spinner { width: 24px; height: 24px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
 @media (min-width: 480px) {
   .hour-grid { grid-template-columns: repeat(3, 1fr); }
-  .stats { grid-template-columns: repeat(3, 1fr); }
 }
 </style>
 </head>
 <body>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text">memuat data...</div>
+</div>
+
+<!-- CONFIG OVERLAY (muncul kalau belum ada konfigurasi Supabase) -->
+<div class="config-overlay" id="config-overlay" style="display:none;">
+  <div class="config-box">
+    <h2>Konfigurasi Supabase</h2>
+    <p>Masukkan kredensial Supabase kamu. Cukup sekali — tersimpan di browser ini.</p>
+    <div class="config-field">
+      <label>Project URL</label>
+      <input type="text" id="cfg-url" placeholder="https://xxxxxx.supabase.co">
+      <div class="config-hint">Project Settings → API → Project URL</div>
+    </div>
+    <div class="config-field">
+      <label>Anon Public Key</label>
+      <input type="text" id="cfg-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+      <div class="config-hint">Project Settings → API → anon public</div>
+    </div>
+    <button class="btn-save" onclick="saveConfig()">Sambungkan</button>
+  </div>
+</div>
 
 <div class="nav">
   <div class="nav-title">Workout ///</div>
@@ -143,6 +181,11 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
       <button onclick="changeDay(1)" id="btn-next">&#8250;</button>
     </div>
   </div>
+</div>
+
+<div class="status-bar">
+  <div class="status-dot" id="status-dot"></div>
+  <span id="status-text">menghubungkan...</span>
 </div>
 
 <!-- PAGE: TODAY -->
@@ -162,13 +205,11 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
       <div class="streak" id="hero-streak">streak 0 hari</div>
     </div>
   </div>
-
   <div class="stats">
     <div class="stat"><div class="s-val" id="s-reps">0</div><div class="s-lbl">total rep hari ini</div></div>
     <div class="stat"><div class="s-val" id="s-week">0</div><div class="s-lbl">sesi minggu ini</div></div>
     <div class="stat"><div class="s-val" id="s-month">0</div><div class="s-lbl">sesi bulan ini</div></div>
   </div>
-
   <div class="section">
     <div class="section-head">
       <div class="section-title">Checklist per jam</div>
@@ -210,7 +251,7 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
         <input class="rep-input" type="number" id="r-pu" min="1" max="200" value="10">
       </div>
     </div>
-    <button class="btn-save" onclick="saveReps()">Simpan</button>
+    <button class="btn-save" id="btn-save-reps" onclick="saveReps()">Simpan</button>
   </div>
 
   <div class="section" style="padding-top:0;">
@@ -219,7 +260,7 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
       <ul class="shortcut-steps">
         <li><span>Buka app <strong>Shortcuts</strong> di iPhone → tab <strong>Automation</strong></span></li>
         <li><span>Tap <strong>+</strong> → <strong>New Automation</strong> → <strong>Time of Day</strong></span></li>
-        <li><span>Set waktu (misal 07.00), pilih <strong>Repeat: Hourly</strong>, sampai 21.00</span></li>
+        <li><span>Set waktu 07.00, pilih <strong>Repeat: Hourly</strong>, hingga 21.00</span></li>
         <li><span>Tap <strong>Next</strong> → <strong>Add Action</strong> → cari <strong>Show Notification</strong></span></li>
         <li><span>Isi teks: <em>"Waktunya workout! Jumping jack, sit-up, push-up."</em></span></li>
         <li><span>Matikan <strong>Ask Before Running</strong> → <strong>Done</strong></span></li>
@@ -228,9 +269,16 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
       <div class="shortcut-note">Gratis, tanpa aplikasi tambahan. Notifikasi muncul di iPhone dan Apple Watch secara bersamaan.</div>
     </div>
   </div>
+
+  <div class="section" style="padding-top:0;">
+    <div class="section-head"><div class="section-title">Koneksi database</div></div>
+    <div class="shortcut-card">
+      <div style="font-size:13px;color:var(--muted);line-height:1.7;" id="db-info">-</div>
+      <button class="btn-save" style="margin-top:12px;background:var(--surface2);color:var(--muted);" onclick="resetConfig()">Ganti konfigurasi Supabase</button>
+    </div>
+  </div>
 </div>
 
-<!-- BOTTOM NAV -->
 <div class="bottom-nav">
   <button class="bnav-item active" id="bnav-today" onclick="switchPage('today')">
     <div class="bnav-icon">&#9632;</div>Today
@@ -251,18 +299,104 @@ for (let h = 7; h <= 21; h++) HOURS.push(h);
 const EX_KEYS = ['jj', 'su', 'pu'];
 const EX_NAMES = ['Jumping jack', 'Sit-up', 'Push-up'];
 
+let supabase = null;
 let currentOffset = 0;
 let activeTab = 'weekly';
+let localCache = {};   // { "2025-01-01": { 7: {jj:true,su:false,pu:false}, ... } }
+let reps = { jj: 10, su: 10, pu: 10 };
 
-function loadData() {
-  try { return JSON.parse(localStorage.getItem('wt_data') || '{}'); } catch { return {}; }
+// ─── CONFIG ───────────────────────────────────────────────
+function getConfig() {
+  try { return JSON.parse(localStorage.getItem('wt_config') || 'null'); } catch { return null; }
 }
-function saveData(d) { localStorage.setItem('wt_data', JSON.stringify(d)); }
-function loadReps() {
-  try { return JSON.parse(localStorage.getItem('wt_reps') || '{"jj":10,"su":10,"pu":10}'); } catch { return {jj:10,su:10,pu:10}; }
+function saveConfig() {
+  const url = document.getElementById('cfg-url').value.trim();
+  const key = document.getElementById('cfg-key').value.trim();
+  if (!url || !key) { showToast('URL dan key wajib diisi', true); return; }
+  if (!url.startsWith('https://')) { showToast('URL harus diawali https://', true); return; }
+  localStorage.setItem('wt_config', JSON.stringify({ url, key }));
+  document.getElementById('config-overlay').style.display = 'none';
+  initSupabase(url, key);
 }
-function saveRepsData(r) { localStorage.setItem('wt_reps', JSON.stringify(r)); }
+function resetConfig() {
+  if (!confirm('Reset konfigurasi Supabase? Data di database tidak akan terhapus.')) return;
+  localStorage.removeItem('wt_config');
+  location.reload();
+}
 
+// ─── SUPABASE INIT ────────────────────────────────────────
+async function initSupabase(url, key) {
+  setStatus('syncing', 'menghubungkan...');
+  try {
+    supabase = window.supabase.createClient(url, key);
+    await ensureTable();
+    await loadAllFromDB();
+    await loadRepsFromDB();
+    setStatus('online', 'tersinkronisasi');
+    hideLoading();
+    render();
+  } catch (e) {
+    setStatus('error', 'gagal terhubung');
+    showToast('Koneksi gagal: ' + e.message, true);
+    hideLoading();
+    render();
+  }
+}
+
+async function ensureTable() {
+  // Cek apakah tabel sudah ada dengan mencoba query
+  const { error } = await supabase.from('workout_logs').select('id').limit(1);
+  if (error && error.code === '42P01') {
+    // Tabel belum ada — tampilkan pesan ke user
+    throw new Error('Tabel belum dibuat. Ikuti langkah setup SQL di bawah.');
+  }
+}
+
+// ─── DATABASE OPS ─────────────────────────────────────────
+async function loadAllFromDB() {
+  const { data, error } = await supabase
+    .from('workout_logs')
+    .select('date_key, hour, jj, su, pu');
+  if (error) throw error;
+  localCache = {};
+  (data || []).forEach(row => {
+    if (!localCache[row.date_key]) localCache[row.date_key] = {};
+    localCache[row.date_key][row.hour] = { jj: row.jj, su: row.su, pu: row.pu };
+  });
+}
+
+async function upsertSlot(dateKey, hour, slot) {
+  setStatus('syncing', 'menyimpan...');
+  const { error } = await supabase
+    .from('workout_logs')
+    .upsert({ date_key: dateKey, hour: hour, jj: slot.jj, su: slot.su, pu: slot.pu },
+             { onConflict: 'date_key,hour' });
+  if (error) {
+    setStatus('error', 'gagal simpan');
+    showToast('Gagal simpan: ' + error.message, true);
+  } else {
+    setStatus('online', 'tersinkronisasi');
+  }
+}
+
+async function loadRepsFromDB() {
+  const { data } = await supabase.from('workout_settings').select('value').eq('key', 'reps').single();
+  if (data && data.value) {
+    reps = data.value;
+    document.getElementById('r-jj').value = reps.jj;
+    document.getElementById('r-su').value = reps.su;
+    document.getElementById('r-pu').value = reps.pu;
+  }
+}
+
+async function saveRepsToDB(r) {
+  const { error } = await supabase
+    .from('workout_settings')
+    .upsert({ key: 'reps', value: r }, { onConflict: 'key' });
+  if (error) showToast('Gagal simpan settings', true);
+}
+
+// ─── DATA HELPERS ─────────────────────────────────────────
 function dateKey(offset) {
   const d = new Date(); d.setDate(d.getDate() + offset);
   return d.toISOString().slice(0, 10);
@@ -271,39 +405,38 @@ function formatDate(offset) {
   const d = new Date(); d.setDate(d.getDate() + offset);
   if (offset === 0) return 'Hari ini';
   if (offset === -1) return 'Kemarin';
-  return d.toLocaleDateString('id-ID', {weekday:'short', day:'numeric', month:'short'});
+  return d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
 }
-function getCurrentHour() { return new Date().getHours(); }
-
-function getSlot(data, offset, h) {
+function getSlotLocal(offset, h) {
   const k = dateKey(offset);
-  if (!data[k]) data[k] = {};
-  if (!data[k][h]) data[k][h] = {jj:false, su:false, pu:false};
-  return data[k][h];
+  if (!localCache[k]) localCache[k] = {};
+  if (!localCache[k][h]) localCache[k][h] = { jj: false, su: false, pu: false };
+  return localCache[k][h];
 }
-function slotDone(data, offset, h) {
-  const s = getSlot(data, offset, h);
-  return EX_KEYS.every(k => s[k]);
+function slotDone(offset, h) {
+  return EX_KEYS.every(k => getSlotLocal(offset, h)[k]);
 }
-function countDone(data, offset) { return HOURS.filter(h => slotDone(data, offset, h)).length; }
+function countDone(offset) {
+  return HOURS.filter(h => slotDone(offset, h)).length;
+}
 
-function toggleEx(h, ex) {
-  const data = loadData();
-  const slot = getSlot(data, currentOffset, h);
+// ─── TOGGLE ───────────────────────────────────────────────
+async function toggleEx(h, ex) {
+  const k = dateKey(currentOffset);
+  const slot = getSlotLocal(currentOffset, h);
   slot[ex] = !slot[ex];
-  saveData(data);
-  render();
+  render();  // update UI optimistik dulu
+  await upsertSlot(k, h, slot);
 }
 
+// ─── BUILD UI ─────────────────────────────────────────────
 function buildHourGrid() {
-  const data = loadData();
-  const reps = loadReps();
-  const curH = getCurrentHour();
+  const curH = new Date().getHours();
   const grid = document.getElementById('hour-grid');
   grid.innerHTML = '';
   HOURS.forEach(h => {
-    const slot = getSlot(data, currentOffset, h);
-    const done = slotDone(data, currentOffset, h);
+    const slot = getSlotLocal(currentOffset, h);
+    const done = slotDone(currentOffset, h);
     const isFuture = currentOffset === 0 && h > curH;
     const card = document.createElement('div');
     card.className = 'hour-card' + (done ? ' done' : '') + (isFuture ? ' future' : '');
@@ -319,9 +452,7 @@ function buildHourGrid() {
 }
 
 function updateStats() {
-  const data = loadData();
-  const reps = loadReps();
-  const done = countDone(data, currentOffset);
+  const done = countDone(currentOffset);
   const total = HOURS.length;
   const pct = Math.round(done / total * 100);
 
@@ -330,50 +461,42 @@ function updateStats() {
   const circ = 201.1;
   document.getElementById('ring-prog').style.strokeDashoffset = circ - (circ * pct / 100);
 
-  // Total reps hari ini
   let totalReps = 0;
   HOURS.forEach(h => {
-    const s = getSlot(data, currentOffset, h);
+    const s = getSlotLocal(currentOffset, h);
     EX_KEYS.forEach(k => { if (s[k]) totalReps += reps[k]; });
   });
   document.getElementById('s-reps').textContent = totalReps;
 
-  // Streak
   let streak = 0;
   for (let i = currentOffset; i > currentOffset - 365; i--) {
-    const k = dateKey(i);
-    if (!data[k]) break;
-    const d = HOURS.filter(h => { if (!data[k][h]) return false; return EX_KEYS.every(ek => data[k][h][ek]); }).length;
-    if (d > 0) streak++; else break;
+    if (countDone(i) > 0) streak++; else break;
   }
   document.getElementById('hero-streak').textContent = 'streak ' + streak + ' hari';
 
-  // Week
-  let weekTotal = 0;
   const today = new Date(); today.setDate(today.getDate() + currentOffset);
   const dow = today.getDay();
   const startOff = currentOffset - (dow === 0 ? 6 : dow - 1);
-  for (let i = 0; i < 7; i++) weekTotal += countDone(data, startOff + i);
+  let weekTotal = 0;
+  for (let i = 0; i < 7; i++) weekTotal += countDone(startOff + i);
   document.getElementById('s-week').textContent = weekTotal;
 
-  // Month
   let monthTotal = 0;
-  for (let i = 0; i < 30; i++) monthTotal += countDone(data, currentOffset - i);
+  for (let i = 0; i < 30; i++) monthTotal += countDone(currentOffset - i);
   document.getElementById('s-month').textContent = monthTotal;
 
   document.getElementById('hour-badge').textContent = done + '/' + total + ' selesai';
 }
 
 function buildWeeklyChart() {
-  const data = loadData();
-  const days = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+  const days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
   const today = new Date(); today.setDate(today.getDate() + currentOffset);
   const dow = today.getDay();
   const startOff = currentOffset - (dow === 0 ? 6 : dow - 1);
   let html = '';
   for (let i = 0; i < 7; i++) {
     const off = startOff + i;
-    const done = countDone(data, off);
+    const done = countDone(off);
     const pct = Math.round(done / HOURS.length * 100);
     html += `<div class="bar-row"><span class="bar-lbl">${days[i]}</span><div class="bar-track"><div class="bar-fill ${pct < 20 ? 'low' : ''}" style="width:${pct}%"></div></div><span class="bar-val">${done}/${HOURS.length}</span></div>`;
   }
@@ -381,17 +504,33 @@ function buildWeeklyChart() {
 }
 
 function buildMonthlyChart() {
-  const data = loadData();
   let html = '';
   for (let w = 3; w >= 0; w--) {
     let total = 0;
-    for (let d = 0; d < 7; d++) total += countDone(data, currentOffset - (w * 7) - (6 - d));
-    const maxPossible = 7 * HOURS.length;
-    const pct = Math.round(total / maxPossible * 100);
-    const label = 'M' + (4 - w);
-    html += `<div class="bar-row"><span class="bar-lbl">${label}</span><div class="bar-track"><div class="bar-fill ${pct < 20 ? 'low' : ''}" style="width:${pct}%"></div></div><span class="bar-val">${pct}%</span></div>`;
+    for (let d = 0; d < 7; d++) total += countDone(currentOffset - (w * 7) - (6 - d));
+    const pct = Math.round(total / (7 * HOURS.length) * 100);
+    html += `<div class="bar-row"><span class="bar-lbl">M${4 - w}</span><div class="bar-track"><div class="bar-fill ${pct < 20 ? 'low' : ''}" style="width:${pct}%"></div></div><span class="bar-val">${pct}%</span></div>`;
   }
   document.getElementById('chart-area').innerHTML = html;
+}
+
+// ─── SETTINGS ─────────────────────────────────────────────
+async function saveReps() {
+  const jj = parseInt(document.getElementById('r-jj').value) || 10;
+  const su = parseInt(document.getElementById('r-su').value) || 10;
+  const pu = parseInt(document.getElementById('r-pu').value) || 10;
+  reps = { jj, su, pu };
+  showToast('Tersimpan: JJ ' + jj + 'x · SU ' + su + 'x · PU ' + pu + 'x');
+  if (supabase) await saveRepsToDB(reps);
+  render();
+}
+
+// ─── NAV ──────────────────────────────────────────────────
+function changeDay(d) {
+  if (d > 0 && currentOffset >= 0) return;
+  currentOffset += d;
+  document.getElementById('btn-next').disabled = currentOffset >= 0;
+  render();
 }
 
 function switchTab(t, btn) {
@@ -401,53 +540,67 @@ function switchTab(t, btn) {
   if (t === 'weekly') buildWeeklyChart(); else buildMonthlyChart();
 }
 
-function saveReps() {
-  const jj = parseInt(document.getElementById('r-jj').value) || 10;
-  const su = parseInt(document.getElementById('r-su').value) || 10;
-  const pu = parseInt(document.getElementById('r-pu').value) || 10;
-  saveRepsData({jj, su, pu});
-  showToast('Tersimpan: JJ ' + jj + 'x · SU ' + su + 'x · PU ' + pu + 'x');
-  render();
-}
-
-function changeDay(d) {
-  if (d > 0 && currentOffset >= 0) return;
-  currentOffset += d;
-  document.getElementById('btn-next').disabled = currentOffset >= 0;
-  render();
-}
-
 function switchPage(p) {
   document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
   document.querySelectorAll('.bnav-item').forEach(el => el.classList.remove('active'));
   document.getElementById('page-' + p).classList.add('active');
   document.getElementById('bnav-' + p).classList.add('active');
   if (p === 'stats') { if (activeTab === 'weekly') buildWeeklyChart(); else buildMonthlyChart(); }
-  if (p === 'settings') loadRepInputs();
+  if (p === 'settings') updateDBInfo();
 }
 
-function loadRepInputs() {
-  const reps = loadReps();
-  document.getElementById('r-jj').value = reps.jj;
-  document.getElementById('r-su').value = reps.su;
-  document.getElementById('r-pu').value = reps.pu;
+function updateDBInfo() {
+  const cfg = getConfig();
+  const el = document.getElementById('db-info');
+  if (cfg) {
+    el.innerHTML = `URL: <span style="color:var(--text)">${cfg.url}</span><br>Status: <span style="color:var(--accent)" id="db-status-txt">${document.getElementById('status-text').textContent}</span>`;
+  } else {
+    el.textContent = 'Belum terkonfigurasi.';
+  }
 }
 
-function showToast(msg) {
+// ─── STATUS & TOAST ───────────────────────────────────────
+function setStatus(type, msg) {
+  const dot = document.getElementById('status-dot');
+  const txt = document.getElementById('status-text');
+  dot.className = 'status-dot ' + type;
+  txt.textContent = msg;
+}
+
+function showToast(msg, isError = false) {
   const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
+  t.textContent = msg;
+  t.className = 'toast' + (isError ? ' error' : '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
 }
 
+function hideLoading() {
+  document.getElementById('loading-overlay').classList.add('hidden');
+}
+
+// ─── RENDER ───────────────────────────────────────────────
 function render() {
   document.getElementById('nav-date-lbl').textContent = formatDate(currentOffset);
   buildHourGrid();
   updateStats();
   const activePage = document.querySelector('.page.active')?.id;
-  if (activePage === 'page-stats') { if (activeTab === 'weekly') buildWeeklyChart(); else buildMonthlyChart(); }
+  if (activePage === 'page-stats') {
+    if (activeTab === 'weekly') buildWeeklyChart(); else buildMonthlyChart();
+  }
 }
 
-render();
+// ─── BOOT ─────────────────────────────────────────────────
+(async function boot() {
+  const cfg = getConfig();
+  if (!cfg) {
+    hideLoading();
+    document.getElementById('config-overlay').style.display = 'flex';
+    render();
+  } else {
+    await initSupabase(cfg.url, cfg.key);
+  }
+})();
 </script>
 </body>
 </html>
