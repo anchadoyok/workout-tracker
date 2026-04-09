@@ -6,7 +6,6 @@
 <title>Workout Tracker — Ancha</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   --bg: #0f0f11;
@@ -293,13 +292,15 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
 
 <div class="toast" id="toast"></div>
 
-<script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
 const HOURS = [];
 for (let h = 7; h <= 21; h++) HOURS.push(h);
 const EX_KEYS = ['jj', 'su', 'pu'];
 const EX_NAMES = ['Jumping jack', 'Sit-up', 'Push-up'];
 
-let supabase = null;
+let sbClient = null;
 let currentOffset = 0;
 let activeTab = 'weekly';
 let localCache = {};   // { "2025-01-01": { 7: {jj:true,su:false,pu:false}, ... } }
@@ -328,8 +329,7 @@ function resetConfig() {
 async function initSupabase(url, key) {
   setStatus('syncing', 'menghubungkan...');
   try {
-    supabase = window.supabase.createClient(url, key);
-    await ensureTable();
+    sbClient = createClient(url, key);
     await loadAllFromDB();
     await loadRepsFromDB();
     setStatus('online', 'tersinkronisasi');
@@ -354,7 +354,7 @@ async function ensureTable() {
 
 // ─── DATABASE OPS ─────────────────────────────────────────
 async function loadAllFromDB() {
-  const { data, error } = await supabase
+  const { data, error } = await sbClient
     .from('workout_logs')
     .select('date_key, hour, jj, su, pu');
   if (error) throw error;
@@ -367,7 +367,7 @@ async function loadAllFromDB() {
 
 async function upsertSlot(dateKey, hour, slot) {
   setStatus('syncing', 'menyimpan...');
-  const { error } = await supabase
+  const { error } = await sbClient
     .from('workout_logs')
     .upsert({ date_key: dateKey, hour: hour, jj: slot.jj, su: slot.su, pu: slot.pu },
              { onConflict: 'date_key,hour' });
@@ -380,7 +380,7 @@ async function upsertSlot(dateKey, hour, slot) {
 }
 
 async function loadRepsFromDB() {
-  const { data } = await supabase.from('workout_settings').select('value').eq('key', 'reps').single();
+  const { data } = await sbClient.from('workout_settings').select('value').eq('key', 'reps').single();
   if (data && data.value) {
     reps = data.value;
     document.getElementById('r-jj').value = reps.jj;
@@ -390,7 +390,7 @@ async function loadRepsFromDB() {
 }
 
 async function saveRepsToDB(r) {
-  const { error } = await supabase
+  const { error } = await sbClient
     .from('workout_settings')
     .upsert({ key: 'reps', value: r }, { onConflict: 'key' });
   if (error) showToast('Gagal simpan settings', true);
@@ -521,7 +521,7 @@ async function saveReps() {
   const pu = parseInt(document.getElementById('r-pu').value) || 10;
   reps = { jj, su, pu };
   showToast('Tersimpan: JJ ' + jj + 'x · SU ' + su + 'x · PU ' + pu + 'x');
-  if (supabase) await saveRepsToDB(reps);
+  if (sbClient) await saveRepsToDB(reps);
   render();
 }
 
@@ -589,6 +589,15 @@ function render() {
     if (activeTab === 'weekly') buildWeeklyChart(); else buildMonthlyChart();
   }
 }
+
+// ─── EXPOSE TO WINDOW (required for inline onclick in module script) ──────────
+window.saveConfig = saveConfig;
+window.resetConfig = resetConfig;
+window.switchTab = switchTab;
+window.switchPage = switchPage;
+window.changeDay = changeDay;
+window.saveReps = saveReps;
+window.toggleEx = toggleEx;
 
 // ─── BOOT ─────────────────────────────────────────────────
 (async function boot() {
