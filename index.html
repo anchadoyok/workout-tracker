@@ -226,9 +226,10 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 .toast.error{background:var(--red);color:#fff}
 
 /* NOTIF PERMISSION BANNER */
-.notif-prompt{display:none;align-items:center;gap:10px;padding:10px 16px;background:var(--accent-bg);border-bottom:1px solid var(--done-border);font-size:12px;color:var(--text)}
+.notif-prompt{display:none;position:fixed;bottom:80px;left:0;right:0;z-index:90;align-items:center;gap:8px;padding:10px 16px;background:var(--surface);border-top:1px solid var(--done-border);border-bottom:1px solid var(--border);font-size:12px;color:var(--text);box-shadow:0 -4px 20px rgba(0,0,0,.5)}
 .notif-prompt.show{display:flex}
-.notif-prompt button{padding:4px 12px;background:var(--accent);color:var(--bg);border:none;border-radius:5px;font-size:11px;font-family:var(--mono);cursor:pointer;flex-shrink:0}
+.notif-prompt span{flex:1;line-height:1.4}
+.notif-prompt button{padding:5px 12px;background:var(--accent);color:var(--bg);border:none;border-radius:5px;font-size:11px;font-family:var(--mono);cursor:pointer;flex-shrink:0}
 .notif-prompt .dismiss{background:transparent;color:var(--muted);border:1px solid var(--border)}
 
 /* BOTTOM NAV */
@@ -570,10 +571,20 @@ async function loadAllFromDB() {
   since.setDate(since.getDate() - 59);
   const sinceKey = dateKey(-59);
 
-  const { data, error } = await sbClient
+  // Coba query dengan extras, fallback ke kolom dasar kalau belum di-migrate
+  let data, error;
+  ({ data, error } = await sbClient
     .from('workout_logs')
     .select('date_key, hour, jj, su, pu, extras')
-    .gte('date_key', sinceKey);
+    .gte('date_key', sinceKey));
+
+  if (error && error.message && error.message.includes('extras')) {
+    // Kolom extras belum ada — query tanpa extras (jalankan SQL migration di Settings)
+    ({ data, error } = await sbClient
+      .from('workout_logs')
+      .select('date_key, hour, jj, su, pu')
+      .gte('date_key', sinceKey));
+  }
   if (error) throw error;
 
   localCache = {};
@@ -1070,9 +1081,11 @@ function loadSettingsUI() {
 }
 
 // ─── NOTIFICATIONS ────────────────────────────────────────────
+const _notifSupported = typeof Notification !== 'undefined';
+
 function updateNotifToggle() {
   const t = document.getElementById('notif-toggle');
-  if (appSettings.notifEnabled && Notification.permission === 'granted') {
+  if (_notifSupported && appSettings.notifEnabled && Notification.permission === 'granted') {
     t.classList.add('on');
   } else {
     t.classList.remove('on');
@@ -1081,6 +1094,10 @@ function updateNotifToggle() {
 }
 
 async function toggleNotification() {
+  if (!_notifSupported) {
+    showToast('Browser kamu tidak support notifikasi (coba Chrome/Firefox)', true);
+    return;
+  }
   if (appSettings.notifEnabled) {
     appSettings.notifEnabled = false;
     persistAppSettings();
@@ -1088,7 +1105,6 @@ async function toggleNotification() {
     showToast('Notifikasi dimatikan');
     return;
   }
-  // Request permission
   if (Notification.permission === 'granted') {
     appSettings.notifEnabled = true;
     persistAppSettings();
@@ -1155,7 +1171,7 @@ function buildSmartNotifMessage() {
 let _lastNotifHour = -1;
 function checkAndFireNotif() {
   if (!appSettings.notifEnabled) return;
-  if (Notification.permission !== 'granted') return;
+  if (!_notifSupported || Notification.permission !== 'granted') return;
 
   const now = new Date();
   const h = now.getHours();
@@ -1255,8 +1271,10 @@ window.clearData = clearData;
   loadAppSettings();
   loadExerciseConfig();
 
-  // Show notification prompt if never dismissed
-  if (!localStorage.getItem('wt_notif_dismissed') && Notification.permission === 'default') {
+  // Show notification prompt if never dismissed (skip if browser doesn't support it, e.g. iOS Safari)
+  if (typeof Notification !== 'undefined' &&
+      !localStorage.getItem('wt_notif_dismissed') &&
+      Notification.permission === 'default') {
     document.getElementById('notif-prompt').classList.add('show');
   }
 
