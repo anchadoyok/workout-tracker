@@ -8,140 +8,240 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #0f0f11;
-  --surface: #1a1a1e;
-  --surface2: #222228;
-  --border: #2e2e36;
-  --accent: #b5f542;
-  --accent-dim: #8ab832;
-  --accent-bg: #1c2410;
-  --text: #f0f0ee;
-  --muted: #7a7a80;
-  --muted2: #4a4a52;
-  --done-bg: #131c08;
-  --done-border: #4a7a10;
-  --mono: 'DM Mono', monospace;
-  --sans: 'DM Sans', sans-serif;
+  --bg: #0f0f11; --surface: #1a1a1e; --surface2: #222228;
+  --border: #2e2e36; --accent: #b5f542; --accent-dim: #8ab832;
+  --accent-bg: #1c2410; --text: #f0f0ee; --muted: #7a7a80;
+  --muted2: #4a4a52; --done-bg: #131c08; --done-border: #4a7a10;
+  --red: #ff5c5c; --amber: #ffb84d;
+  --mono: 'DM Mono', monospace; --sans: 'DM Sans', sans-serif;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html { background: var(--bg); }
-body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; padding: 0 0 80px; }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;padding:0 0 80px}
 
-.nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 14px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 100; }
-.nav-title { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
-.nav-date { font-size: 12px; color: var(--muted); font-family: var(--mono); }
-.nav-arrows { display: flex; gap: 4px; }
-.nav-arrows button { background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 30px; height: 30px; border-radius: 6px; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; }
-.nav-arrows button:active { background: var(--surface2); }
+/* NAV */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:100}
+.nav-title{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+.nav-date{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.nav-arrows{display:flex;gap:4px}
+.nav-arrows button{background:var(--surface);border:1px solid var(--border);color:var(--text);width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+.nav-arrows button:active{background:var(--surface2)}
 
-.hero { padding: 24px 20px 20px; display: flex; align-items: center; gap: 20px; }
-.ring-wrap { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
-.ring-wrap svg { transform: rotate(-90deg); }
-.ring-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--accent); }
-.hero-text .big { font-size: 24px; font-weight: 600; color: var(--text); line-height: 1.1; }
-.hero-text .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
-.hero-text .streak { display: inline-block; margin-top: 8px; font-family: var(--mono); font-size: 11px; background: var(--accent-bg); color: var(--accent); border: 1px solid var(--done-border); border-radius: 4px; padding: 2px 8px; }
+/* STATUS */
+.status-bar{display:flex;align-items:center;gap:8px;padding:7px 20px;font-size:11px;font-family:var(--mono);color:var(--muted);border-bottom:1px solid var(--border)}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--muted2);flex-shrink:0}
+.status-dot.online{background:var(--accent)}
+.status-dot.syncing{background:var(--accent-dim);animation:pulse 1s infinite}
+.status-dot.error{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 20px 20px; }
-.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-.stat .s-val { font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--text); }
-.stat .s-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+/* OVERLAYS */
+.loading-overlay{position:fixed;inset:0;background:var(--bg);z-index:150;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.loading-overlay.hidden{display:none}
+.loading-text{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.spinner{width:24px;height:24px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 
-.section { padding: 0 20px 20px; }
-.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.section-title { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
-.section-badge { font-family: var(--mono); font-size: 11px; color: var(--accent-dim); }
+.config-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.config-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;width:100%;max-width:420px}
+.config-box h2{font-family:var(--mono);font-size:13px;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.config-box p{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.6}
+.config-field{margin-bottom:14px}
+.config-field label{display:block;font-size:12px;color:var(--muted);font-family:var(--mono);margin-bottom:6px}
+.config-field input{width:100%;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:12px}
+.config-field input:focus{outline:none;border-color:var(--accent-dim)}
+.config-field input::placeholder{color:var(--muted2)}
+.config-hint{font-size:11px;color:var(--muted2);margin-top:5px;line-height:1.5}
 
-.hour-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.hour-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; transition: border-color 0.2s, background 0.2s; }
-.hour-card.done { background: var(--done-bg); border-color: var(--done-border); }
-.hour-card.future { opacity: 0.35; }
-.hour-lbl { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
-.hour-card.done .hour-lbl { color: var(--accent-dim); }
-.done-tick { width: 14px; height: 14px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-.done-tick::after { content: ''; width: 7px; height: 5px; border-left: 2px solid var(--bg); border-bottom: 2px solid var(--bg); transform: rotate(-45deg) translateY(-1px); display: block; }
-.ex-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; }
-.cb { width: 16px; height: 16px; border: 1.5px solid var(--muted2); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
-.cb.checked { background: var(--accent); border-color: var(--accent); }
-.cb.checked::after { content: ''; width: 8px; height: 6px; border-left: 2px solid var(--bg); border-bottom: 2px solid var(--bg); transform: rotate(-45deg) translateY(-1px); display: block; }
-.ex-name { font-size: 12px; color: var(--text); flex: 1; }
-.ex-rep { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+/* HERO */
+.hero{padding:20px 20px 16px;display:flex;align-items:center;gap:20px}
+.ring-wrap{position:relative;width:84px;height:84px;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:var(--mono);font-size:15px;font-weight:500;color:var(--accent);text-align:center;line-height:1.2}
+.ring-center small{display:block;font-size:9px;color:var(--muted);margin-top:1px}
+.hero-text .big{font-size:22px;font-weight:600;color:var(--text);line-height:1.1}
+.hero-text .sub{font-size:12px;color:var(--muted);margin-top:3px}
+.hero-text .streak{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:11px;background:var(--accent-bg);color:var(--accent);border:1px solid var(--done-border);border-radius:4px;padding:2px 8px}
+.target-badge{display:inline-block;margin-top:4px;margin-left:6px;font-family:var(--mono);font-size:10px;background:var(--surface2);color:var(--muted);border:1px solid var(--border);border-radius:4px;padding:2px 6px}
+.target-badge.weekend-off{color:var(--amber);border-color:rgba(255,184,77,.3);background:rgba(255,184,77,.06)}
 
-.tabs { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; width: fit-content; margin-bottom: 14px; }
-.tab { padding: 6px 18px; font-size: 12px; font-family: var(--mono); background: transparent; border: none; cursor: pointer; color: var(--muted); letter-spacing: 0.05em; }
-.tab.active { background: var(--surface2); color: var(--accent); }
+/* MINI STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 20px 16px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px}
+.stat .s-val{font-family:var(--mono);font-size:20px;font-weight:500;color:var(--text)}
+.stat .s-lbl{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.3}
 
-.bar-chart { display: flex; flex-direction: column; gap: 7px; }
-.bar-row { display: flex; align-items: center; gap: 10px; }
-.bar-lbl { font-family: var(--mono); font-size: 11px; color: var(--muted); width: 26px; text-align: right; flex-shrink: 0; }
-.bar-track { flex: 1; background: var(--surface2); border-radius: 3px; height: 12px; overflow: hidden; }
-.bar-fill { height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.5s cubic-bezier(.4,0,.2,1); }
-.bar-fill.low { background: var(--muted2); }
-.bar-val { font-family: var(--mono); font-size: 11px; color: var(--muted); width: 36px; flex-shrink: 0; }
+/* SECTION */
+.section{padding:0 20px 20px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.section-title{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.section-badge{font-family:var(--mono);font-size:11px;color:var(--accent-dim)}
 
-.settings-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-.setting-row { display: flex; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); gap: 12px; }
-.setting-row:last-child { border-bottom: none; }
-.setting-icon { width: 32px; height: 32px; background: var(--accent-bg); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
-.setting-info { flex: 1; }
-.setting-name { font-size: 14px; color: var(--text); }
-.setting-hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
-.rep-input { width: 60px; padding: 6px 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--accent); font-family: var(--mono); font-size: 14px; text-align: center; }
-.rep-input:focus { outline: none; border-color: var(--accent-dim); }
+/* HOUR CARDS */
+.hour-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.hour-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;transition:border-color .2s,background .2s}
+.hour-card.done{background:var(--done-bg);border-color:var(--done-border)}
+.hour-card.future{opacity:.35}
+.hour-card.current{border-color:rgba(181,245,66,.4)}
+.hour-lbl{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.hour-card.done .hour-lbl{color:var(--accent-dim)}
+.done-tick{width:14px;height:14px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.done-tick::after{content:'';width:7px;height:5px;border-left:2px solid var(--bg);border-bottom:2px solid var(--bg);transform:rotate(-45deg) translateY(-1px);display:block}
+.ex-row{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer;-webkit-user-select:none;user-select:none}
+.cb{width:16px;height:16px;border:1.5px solid var(--muted2);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.cb.checked{background:var(--accent);border-color:var(--accent)}
+.cb.checked::after{content:'';width:8px;height:6px;border-left:2px solid var(--bg);border-bottom:2px solid var(--bg);transform:rotate(-45deg) translateY(-1px);display:block}
+.ex-name{font-size:12px;color:var(--text);flex:1}
+.ex-rep{font-family:var(--mono);font-size:11px;color:var(--muted)}
 
-.btn-save { width: 100%; margin-top: 12px; padding: 13px; background: var(--accent); color: var(--bg); border: none; border-radius: 10px; font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; cursor: pointer; text-transform: uppercase; transition: opacity 0.15s; }
-.btn-save:active { opacity: 0.8; }
-.btn-save:disabled { opacity: 0.4; cursor: not-allowed; }
+/* STATS PAGE */
+.stats-page-header{padding:16px 20px 0}
+.summary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:16px 20px}
+.sum-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px}
+.sum-card .val{font-family:var(--mono);font-size:24px;font-weight:500;color:var(--accent);line-height:1}
+.sum-card .lbl{font-size:11px;color:var(--muted);margin-top:4px}
+.sum-card .sub{font-size:10px;color:var(--muted2);margin-top:2px;font-family:var(--mono)}
 
-.shortcut-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-.shortcut-steps { list-style: none; counter-reset: steps; }
-.shortcut-steps li { counter-increment: steps; display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted); line-height: 1.5; }
-.shortcut-steps li:last-child { border-bottom: none; }
-.shortcut-steps li::before { content: counter(steps); font-family: var(--mono); font-size: 11px; color: var(--accent); background: var(--accent-bg); border: 1px solid var(--done-border); width: 20px; height: 20px; border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
-.shortcut-steps li span { color: var(--text); }
-.shortcut-note { font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.6; background: var(--surface2); border-radius: 8px; padding: 10px 12px; border-left: 2px solid var(--accent-dim); }
+/* CHART TABS */
+.chart-tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:0 20px 12px;width:calc(100% - 40px)}
+.ctab{flex:1;padding:7px 4px;font-size:10px;font-family:var(--mono);background:transparent;border:none;cursor:pointer;color:var(--muted);letter-spacing:.03em;text-align:center;transition:all .15s}
+.ctab.active{background:var(--surface2);color:var(--accent)}
 
-/* CONFIG OVERLAY */
-.config-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
-.config-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; width: 100%; max-width: 420px; }
-.config-box h2 { font-family: var(--mono); font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
-.config-box p { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
-.config-field { margin-bottom: 14px; }
-.config-field label { display: block; font-size: 12px; color: var(--muted); font-family: var(--mono); margin-bottom: 6px; }
-.config-field input { width: 100%; padding: 10px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: var(--mono); font-size: 12px; }
-.config-field input:focus { outline: none; border-color: var(--accent-dim); }
-.config-field input::placeholder { color: var(--muted2); }
-.config-hint { font-size: 11px; color: var(--muted2); margin-top: 5px; line-height: 1.5; }
+.chart-area{padding:0 20px 20px}
+.chart-title{font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
 
-/* STATUS BAR */
-.status-bar { display: flex; align-items: center; gap: 8px; padding: 8px 20px; font-size: 11px; font-family: var(--mono); color: var(--muted); border-bottom: 1px solid var(--border); }
-.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted2); flex-shrink: 0; }
-.status-dot.online { background: var(--accent); }
-.status-dot.syncing { background: var(--accent-dim); animation: pulse 1s infinite; }
-.status-dot.error { background: #ff5c5c; }
-@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+/* PER-EXERCISE CHART */
+.ex-chart-block{margin-bottom:18px}
+.ex-chart-label{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:12px;color:var(--text)}
+.ex-chart-label .icon{font-size:14px}
+.mini-bars{display:flex;gap:3px;align-items:flex-end;height:40px}
+.mini-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.mini-bar-fill{width:100%;background:var(--accent);border-radius:2px 2px 0 0;min-height:2px;opacity:.8;transition:height .3s}
+.mini-bar-fill.today{opacity:1;box-shadow:0 0 6px rgba(181,245,66,.5)}
+.mini-bar-fill.zero{background:var(--muted2);opacity:.5}
+.mini-bar-lbl{font-family:var(--mono);font-size:8px;color:var(--muted2)}
 
-.toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--accent); color: var(--bg); font-family: var(--mono); font-size: 12px; padding: 10px 20px; border-radius: 8px; transition: transform 0.3s cubic-bezier(.4,0,.2,1); z-index: 999; white-space: nowrap; max-width: 90vw; text-align: center; }
-.toast.show { transform: translateX(-50%) translateY(0); }
-.toast.error { background: #ff5c5c; color: #fff; }
+/* HOURLY HEATMAP */
+.hour-heat{display:flex;flex-direction:column;gap:5px}
+.heat-row{display:flex;align-items:center;gap:8px}
+.heat-lbl{font-family:var(--mono);font-size:10px;color:var(--muted);width:30px;text-align:right;flex-shrink:0}
+.heat-track{flex:1;background:var(--surface2);border-radius:3px;height:14px;overflow:hidden;position:relative}
+.heat-bar{height:100%;border-radius:3px;background:var(--accent);transition:width .4s;opacity:.8}
+.heat-bar.low{background:var(--muted2);opacity:.5}
+.heat-bar.mid{background:var(--accent-dim);opacity:.7}
+.heat-pct{font-family:var(--mono);font-size:10px;color:var(--muted);width:34px;text-align:right;flex-shrink:0}
 
-.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 1px solid var(--border); display: flex; }
-.bnav-item { flex: 1; padding: 10px 0 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; background: none; border: none; color: var(--muted); font-size: 10px; font-family: var(--mono); letter-spacing: 0.06em; text-transform: uppercase; transition: color 0.15s; }
-.bnav-item.active { color: var(--accent); }
-.bnav-icon { font-size: 18px; line-height: 1; }
+/* DAY OF WEEK */
+.dow-chart{display:flex;gap:6px;align-items:flex-end;height:90px}
+.dow-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.dow-bar-wrap{flex:1;width:100%;display:flex;align-items:flex-end}
+.dow-bar{width:100%;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px;opacity:.8;transition:height .4s}
+.dow-bar.today-dow{opacity:1;box-shadow:0 0 8px rgba(181,245,66,.4)}
+.dow-bar.zero{background:var(--muted2);opacity:.4}
+.dow-lbl{font-family:var(--mono);font-size:9px;color:var(--muted)}
+.dow-val{font-family:var(--mono);font-size:9px;color:var(--muted)}
 
-.page { display: none; }
-.page.active { display: block; }
+/* TREND CHART */
+.trend-bars{display:flex;gap:2px;align-items:flex-end;height:80px;overflow-x:auto;padding-bottom:4px}
+.trend-col{flex-shrink:0;width:8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.trend-bar{width:100%;background:var(--accent);border-radius:1px 1px 0 0;min-height:1px;opacity:.8}
+.trend-bar.today{opacity:1;background:var(--accent);box-shadow:0 0 4px rgba(181,245,66,.6)}
+.trend-bar.zero{background:var(--muted2);opacity:.3}
+.trend-x-labels{display:flex;gap:2px;padding-top:4px}
+.trend-x-lbl{flex-shrink:0;width:8px;font-family:var(--mono);font-size:7px;color:transparent}
+.trend-x-lbl.show{color:var(--muted2)}
 
-.loading-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 150; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; }
-.loading-overlay.hidden { display: none; }
-.loading-text { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-.spinner { width: 24px; height: 24px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+/* SETTINGS */
+.tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;width:fit-content;margin-bottom:14px}
+.tab{padding:6px 18px;font-size:12px;font-family:var(--mono);background:transparent;border:none;cursor:pointer;color:var(--muted);letter-spacing:.05em}
+.tab.active{background:var(--surface2);color:var(--accent)}
 
-@media (min-width: 480px) {
-  .hour-grid { grid-template-columns: repeat(3, 1fr); }
-}
+.settings-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.setting-row{display:flex;align-items:center;padding:13px 16px;border-bottom:1px solid var(--border);gap:12px}
+.setting-row:last-child{border-bottom:none}
+.setting-info{flex:1}
+.setting-name{font-size:14px;color:var(--text)}
+.setting-hint{font-size:11px;color:var(--muted);margin-top:2px}
+.rep-input{width:60px;padding:6px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--accent);font-family:var(--mono);font-size:14px;text-align:center}
+.rep-input:focus{outline:none;border-color:var(--accent-dim)}
+
+/* EXERCISE EDIT ROWS */
+.ex-edit-list{display:flex;flex-direction:column;gap:0}
+.ex-edit-row{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface)}
+.ex-edit-row:last-child{border-bottom:none}
+.ex-icon-input{width:36px;padding:5px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:16px;text-align:center;cursor:pointer}
+.ex-icon-input:focus{outline:none;border-color:var(--accent-dim)}
+.ex-name-input{flex:1;padding:6px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--sans);font-size:13px;min-width:0}
+.ex-name-input:focus{outline:none;border-color:var(--accent-dim)}
+.btn-del-ex{width:28px;height:28px;background:rgba(255,92,92,.08);border:1px solid rgba(255,92,92,.2);border-radius:6px;color:var(--red);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.btn-del-ex:hover{background:rgba(255,92,92,.15)}
+.btn-del-ex:disabled{opacity:.3;cursor:not-allowed}
+.btn-add-ex{font-size:11px;font-family:var(--mono);color:var(--accent);background:var(--accent-bg);border:1px solid var(--done-border);border-radius:6px;padding:4px 10px;cursor:pointer}
+.btn-add-ex:disabled{opacity:.4;cursor:not-allowed}
+
+/* TOGGLE */
+.toggle{width:44px;height:24px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--accent-bg);border-color:var(--done-border)}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
+.toggle.on .toggle-thumb{transform:translateX(20px);background:var(--accent)}
+
+/* SELECT */
+.styled-select{padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:13px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.styled-select:focus{outline:none;border-color:var(--accent-dim)}
+
+/* BUTTONS */
+.btn-save{width:100%;margin-top:12px;padding:13px;background:var(--accent);color:var(--bg);border:none;border-radius:10px;font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.05em;cursor:pointer;text-transform:uppercase;transition:opacity .15s}
+.btn-save:active{opacity:.8}
+.btn-save:disabled{opacity:.4;cursor:not-allowed}
+.btn-secondary{width:100%;margin-top:8px;padding:12px;background:var(--surface2);color:var(--muted);border:1px solid var(--border);border-radius:10px;font-family:var(--mono);font-size:12px;cursor:pointer;text-transform:uppercase;transition:border-color .15s}
+.btn-secondary:hover{border-color:var(--accent-dim)}
+.btn-danger{width:100%;margin-top:8px;padding:12px;background:rgba(255,92,92,.07);color:var(--red);border:1px solid rgba(255,92,92,.2);border-radius:10px;font-family:var(--mono);font-size:12px;cursor:pointer;text-transform:uppercase}
+
+/* SQL MIGRATION BOX */
+.sql-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:8px}
+.sql-box pre{font-family:var(--mono);font-size:11px;color:var(--accent-dim);white-space:pre-wrap;word-break:break-all}
+.sql-box p{font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.5}
+
+/* BAR CHART (stats weekly/monthly legacy) */
+.bar-chart{display:flex;flex-direction:column;gap:7px}
+.bar-row{display:flex;align-items:center;gap:10px}
+.bar-lbl{font-family:var(--mono);font-size:11px;color:var(--muted);width:26px;text-align:right;flex-shrink:0}
+.bar-track{flex:1;background:var(--surface2);border-radius:3px;height:12px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;background:var(--accent);transition:width .5s cubic-bezier(.4,0,.2,1)}
+.bar-fill.low{background:var(--muted2)}
+.bar-val{font-family:var(--mono);font-size:11px;color:var(--muted);width:36px;flex-shrink:0}
+
+/* SHORTCUT CARD */
+.shortcut-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+.shortcut-steps{list-style:none;counter-reset:steps}
+.shortcut-steps li{counter-increment:steps;display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted);line-height:1.5}
+.shortcut-steps li:last-child{border-bottom:none}
+.shortcut-steps li::before{content:counter(steps);font-family:var(--mono);font-size:11px;color:var(--accent);background:var(--accent-bg);border:1px solid var(--done-border);width:20px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.shortcut-steps li span{color:var(--text)}
+.shortcut-note{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6;background:var(--surface2);border-radius:8px;padding:10px 12px;border-left:2px solid var(--accent-dim)}
+
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:12px;padding:10px 20px;border-radius:8px;transition:transform .3s cubic-bezier(.4,0,.2,1);z-index:999;white-space:nowrap;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.error{background:var(--red);color:#fff}
+
+/* NOTIF PERMISSION BANNER */
+.notif-prompt{display:none;align-items:center;gap:10px;padding:10px 16px;background:var(--accent-bg);border-bottom:1px solid var(--done-border);font-size:12px;color:var(--text)}
+.notif-prompt.show{display:flex}
+.notif-prompt button{padding:4px 12px;background:var(--accent);color:var(--bg);border:none;border-radius:5px;font-size:11px;font-family:var(--mono);cursor:pointer;flex-shrink:0}
+.notif-prompt .dismiss{background:transparent;color:var(--muted);border:1px solid var(--border)}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--border);display:flex}
+.bnav-item{flex:1;padding:10px 0 14px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;background:none;border:none;color:var(--muted);font-size:10px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;transition:color .15s}
+.bnav-item.active{color:var(--accent)}
+.bnav-icon{font-size:18px;line-height:1}
+
+/* PAGES */
+.page{display:none}
+.page.active{display:block}
+
+@media(min-width:480px){.hour-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -152,8 +252,8 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
   <div class="loading-text">memuat data...</div>
 </div>
 
-<!-- CONFIG OVERLAY (muncul kalau belum ada konfigurasi Supabase) -->
-<div class="config-overlay" id="config-overlay" style="display:none;">
+<!-- CONFIG OVERLAY -->
+<div class="config-overlay" id="config-overlay" style="display:none">
   <div class="config-box">
     <h2>Konfigurasi Supabase</h2>
     <p>Masukkan kredensial Supabase kamu. Cukup sekali — tersimpan di browser ini.</p>
@@ -171,9 +271,16 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
   </div>
 </div>
 
+<!-- NOTIFICATION PERMISSION BANNER -->
+<div class="notif-prompt" id="notif-prompt">
+  <span>🔔 Izinkan notifikasi untuk reminder pintar tiap jam</span>
+  <button onclick="grantNotif()">Izinkan</button>
+  <button class="dismiss" onclick="dismissNotifPrompt()">Nanti</button>
+</div>
+
 <div class="nav">
   <div class="nav-title">Workout ///</div>
-  <div style="display:flex;align-items:center;gap:10px;">
+  <div style="display:flex;align-items:center;gap:10px">
     <div class="nav-date" id="nav-date-lbl"></div>
     <div class="nav-arrows">
       <button onclick="changeDay(-1)">&#8249;</button>
@@ -191,24 +298,27 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
 <div class="page active" id="page-today">
   <div class="hero">
     <div class="ring-wrap">
-      <svg width="80" height="80" viewBox="0 0 80 80">
-        <circle cx="40" cy="40" r="32" fill="none" stroke="#2e2e36" stroke-width="7"/>
-        <circle id="ring-prog" cx="40" cy="40" r="32" fill="none" stroke="#b5f542" stroke-width="7"
-          stroke-linecap="round" stroke-dasharray="201.1" stroke-dashoffset="201.1"/>
+      <svg width="84" height="84" viewBox="0 0 84 84">
+        <circle cx="42" cy="42" r="34" fill="none" stroke="#2e2e36" stroke-width="7"/>
+        <circle id="ring-prog" cx="42" cy="42" r="34" fill="none" stroke="#b5f542" stroke-width="7"
+          stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
       </svg>
-      <div class="ring-center" id="ring-pct">0%</div>
+      <div class="ring-center" id="ring-pct-wrap"><span id="ring-pct">0%</span><small id="ring-sub">0/15</small></div>
     </div>
     <div class="hero-text">
-      <div class="big" id="hero-big">0 / 15</div>
-      <div class="sub">sesi selesai hari ini</div>
-      <div class="streak" id="hero-streak">streak 0 hari</div>
+      <div class="big" id="hero-big">Mulai hari ini!</div>
+      <div class="sub" id="hero-sub">0 sesi selesai</div>
+      <div class="streak" id="hero-streak">streak 0 hari 🔥</div>
+      <span class="target-badge" id="target-badge"></span>
     </div>
   </div>
+
   <div class="stats">
     <div class="stat"><div class="s-val" id="s-reps">0</div><div class="s-lbl">total rep hari ini</div></div>
     <div class="stat"><div class="s-val" id="s-week">0</div><div class="s-lbl">sesi minggu ini</div></div>
     <div class="stat"><div class="s-val" id="s-month">0</div><div class="s-lbl">sesi bulan ini</div></div>
   </div>
+
   <div class="section">
     <div class="section-head">
       <div class="section-title">Checklist per jam</div>
@@ -220,64 +330,136 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
 
 <!-- PAGE: STATS -->
 <div class="page" id="page-stats">
-  <div style="padding:20px 20px 8px;">
-    <div class="tabs">
-      <button class="tab active" onclick="switchTab('weekly',this)">Mingguan</button>
-      <button class="tab" onclick="switchTab('monthly',this)">Bulanan</button>
+  <div class="summary-grid">
+    <div class="sum-card">
+      <div class="val" id="sum-streak">0</div>
+      <div class="lbl">hari streak 🔥</div>
+      <div class="sub" id="sum-streak-sub">—</div>
     </div>
-    <div class="bar-chart" id="chart-area"></div>
+    <div class="sum-card">
+      <div class="val" id="sum-week-pct">0%</div>
+      <div class="lbl">minggu ini</div>
+      <div class="sub" id="sum-week-sub">—</div>
+    </div>
+    <div class="sum-card">
+      <div class="val" id="sum-month-sess">0</div>
+      <div class="lbl">sesi bulan ini</div>
+      <div class="sub" id="sum-month-sub">—</div>
+    </div>
+    <div class="sum-card">
+      <div class="val" id="sum-best-day">—</div>
+      <div class="lbl">hari terbaik</div>
+      <div class="sub" id="sum-best-sub">avg minggu ini</div>
+    </div>
+  </div>
+
+  <div class="chart-tabs">
+    <button class="ctab active" onclick="switchStatsView('perex',this)">Per Latihan</button>
+    <button class="ctab" onclick="switchStatsView('hours',this)">Jam Rutin</button>
+    <button class="ctab" onclick="switchStatsView('days',this)">Hari Terbaik</button>
+    <button class="ctab" onclick="switchStatsView('trend',this)">Tren 30H</button>
+  </div>
+
+  <div class="chart-area" id="chart-area">
+    <!-- dynamic -->
   </div>
 </div>
 
 <!-- PAGE: SETTINGS -->
 <div class="page" id="page-settings">
-  <div class="section" style="padding-top:20px;">
-    <div class="section-head"><div class="section-title">Pengaturan repetisi</div></div>
+
+  <!-- Latihan -->
+  <div class="section" style="padding-top:20px">
+    <div class="section-head">
+      <div class="section-title">Jenis Latihan</div>
+      <button class="btn-add-ex" id="btn-add-ex" onclick="addExercise()">+ Tambah</button>
+    </div>
+    <div class="settings-card">
+      <div class="ex-edit-list" id="ex-edit-list"></div>
+    </div>
+    <button class="btn-save" style="margin-top:10px" onclick="saveExercises()">Simpan Latihan</button>
+  </div>
+
+  <!-- Target Harian -->
+  <div class="section" style="padding-top:0">
+    <div class="section-head"><div class="section-title">Target Harian</div></div>
     <div class="settings-card">
       <div class="setting-row">
-        <div class="setting-icon">&#9675;</div>
-        <div class="setting-info"><div class="setting-name">Jumping jack</div><div class="setting-hint">repetisi per sesi</div></div>
-        <input class="rep-input" type="number" id="r-jj" min="1" max="200" value="10">
+        <div class="setting-info">
+          <div class="setting-name">Mode target</div>
+          <div class="setting-hint">Kapan harus workout?</div>
+        </div>
+        <select class="styled-select" id="target-mode" onchange="onTargetModeChange()">
+          <option value="all">Semua hari (15 sesi)</option>
+          <option value="minimum">Minimum sesi</option>
+          <option value="weekdays">Hari kerja saja</option>
+        </select>
       </div>
-      <div class="setting-row">
-        <div class="setting-icon">&#9651;</div>
-        <div class="setting-info"><div class="setting-name">Sit-up</div><div class="setting-hint">repetisi per sesi</div></div>
-        <input class="rep-input" type="number" id="r-su" min="1" max="200" value="10">
-      </div>
-      <div class="setting-row">
-        <div class="setting-icon">&#9633;</div>
-        <div class="setting-info"><div class="setting-name">Push-up</div><div class="setting-hint">repetisi per sesi</div></div>
-        <input class="rep-input" type="number" id="r-pu" min="1" max="200" value="10">
+      <div class="setting-row" id="min-sess-row" style="display:none">
+        <div class="setting-info">
+          <div class="setting-name">Minimum sesi per hari</div>
+          <div class="setting-hint">Dari total 15 slot per hari</div>
+        </div>
+        <input type="number" class="rep-input" id="min-sessions" min="1" max="15" value="8">
       </div>
     </div>
-    <button class="btn-save" id="btn-save-reps" onclick="saveReps()">Simpan</button>
+    <button class="btn-save" style="margin-top:10px" onclick="saveTargetSettings()">Simpan Target</button>
   </div>
 
-  <div class="section" style="padding-top:0;">
-    <div class="section-head"><div class="section-title">Reminder — iOS Shortcuts</div></div>
-    <div class="shortcut-card">
+  <!-- Notifikasi -->
+  <div class="section" style="padding-top:0">
+    <div class="section-head"><div class="section-title">Notifikasi Pintar</div></div>
+    <div class="settings-card">
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-name">Reminder browser</div>
+          <div class="setting-hint">Pesan berbeda sesuai progress (tiap jam 07–21)</div>
+        </div>
+        <div class="toggle" id="notif-toggle" onclick="toggleNotification()">
+          <div class="toggle-thumb"></div>
+        </div>
+      </div>
+    </div>
+    <div class="shortcut-card" style="margin-top:12px">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.6">
+        <strong style="color:var(--text)">iOS Shortcuts (Apple Watch):</strong>
+      </p>
       <ul class="shortcut-steps">
-        <li><span>Buka app <strong>Shortcuts</strong> di iPhone → tab <strong>Automation</strong></span></li>
-        <li><span>Tap <strong>+</strong> → <strong>New Automation</strong> → <strong>Time of Day</strong></span></li>
-        <li><span>Set waktu 07.00, pilih <strong>Repeat: Hourly</strong>, hingga 21.00</span></li>
-        <li><span>Tap <strong>Next</strong> → <strong>Add Action</strong> → cari <strong>Show Notification</strong></span></li>
-        <li><span>Isi teks: <em>"Waktunya workout! Jumping jack, sit-up, push-up."</em></span></li>
-        <li><span>Matikan <strong>Ask Before Running</strong> → <strong>Done</strong></span></li>
-        <li><span>Notifikasi otomatis muncul di Apple Watch tiap jam.</span></li>
+        <li><span>Buka <strong>Shortcuts</strong> → tab <strong>Automation</strong> → <strong>+</strong></span></li>
+        <li><span>Pilih <strong>Time of Day</strong> → set 07:00, <strong>Repeat: Hourly</strong>, hingga 21:00</span></li>
+        <li><span>Add Action: <strong>Get Contents of URL</strong> → URL = link app ini</span></li>
+        <li><span>Tambah action <strong>Show Notification</strong> → body sesuai jam</span></li>
+        <li><span>Matikan <strong>Ask Before Running</strong> → Done</span></li>
       </ul>
-      <div class="shortcut-note">Gratis, tanpa aplikasi tambahan. Notifikasi muncul di iPhone dan Apple Watch secara bersamaan.</div>
+      <div class="shortcut-note">Browser notification (toggle di atas) lebih mudah untuk HP. Gunakan Shortcuts untuk Apple Watch.</div>
     </div>
   </div>
 
-  <div class="section" style="padding-top:0;">
-    <div class="section-head"><div class="section-title">Koneksi database</div></div>
+  <!-- Supabase & Data -->
+  <div class="section" style="padding-top:0">
+    <div class="section-head"><div class="section-title">Database</div></div>
     <div class="shortcut-card">
-      <div style="font-size:13px;color:var(--muted);line-height:1.7;" id="db-info">-</div>
-      <button class="btn-save" style="margin-top:12px;background:var(--surface2);color:var(--muted);" onclick="resetConfig()">Ganti konfigurasi Supabase</button>
+      <div style="font-size:13px;color:var(--muted);line-height:1.7" id="db-info">-</div>
+      <button class="btn-secondary" onclick="resetConfig()">Ganti konfigurasi Supabase</button>
+
+      <!-- SQL for extras column -->
+      <div style="margin-top:14px">
+        <p style="font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.6">
+          Untuk sync latihan ke-4+ lintas device, jalankan SQL ini di Supabase SQL Editor (cukup sekali):
+        </p>
+        <div class="sql-box">
+          <pre>ALTER TABLE workout_logs
+  ADD COLUMN IF NOT EXISTS extras jsonb DEFAULT '{}';</pre>
+        </div>
+        <button class="btn-secondary" style="margin-top:8px;font-size:10px" onclick="copySql()">Salin SQL</button>
+      </div>
     </div>
+    <button class="btn-danger" onclick="clearData()">Reset semua data lokal</button>
   </div>
+
 </div>
 
+<!-- BOTTOM NAV -->
 <div class="bottom-nav">
   <button class="bnav-item active" id="bnav-today" onclick="switchPage('today')">
     <div class="bnav-icon">&#9632;</div>Today
@@ -295,18 +477,34 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text); min-
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
+// ─── CONSTANTS ────────────────────────────────────────────────
 const HOURS = [];
 for (let h = 7; h <= 21; h++) HOURS.push(h);
-const EX_KEYS = ['jj', 'su', 'pu'];
-const EX_NAMES = ['Jumping jack', 'Sit-up', 'Push-up'];
+const DB_COLS = ['jj','su','pu'];       // fixed DB column names for slots 0-2
+const DOW_LABELS = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
 
+// ─── STATE ────────────────────────────────────────────────────
 let sbClient = null;
 let currentOffset = 0;
-let activeTab = 'weekly';
-let localCache = {};   // { "2025-01-01": { 7: {jj:true,su:false,pu:false}, ... } }
-let reps = { jj: 10, su: 10, pu: 10 };
+let activeStatsView = 'perex';
 
-// ─── CONFIG ───────────────────────────────────────────────
+// Exercises config: slot 0-2 map to jj/su/pu columns; slot 3-5 go to extras jsonb
+let exercises = [
+  { slot:0, name:'Jumping Jack', icon:'🤸', reps:30 },
+  { slot:1, name:'Sit-up',       icon:'💪', reps:20 },
+  { slot:2, name:'Push-up',      icon:'🏋️', reps:15 },
+];
+
+let appSettings = {
+  targetMode: 'all',      // 'all' | 'minimum' | 'weekdays'
+  minimumSessions: 8,
+  notifEnabled: false,
+};
+
+// localCache[dateKey][hour] = { jj:bool, su:bool, pu:bool, extras:{ex3:bool,...} }
+let localCache = {};
+
+// ─── CONFIG ───────────────────────────────────────────────────
 function getConfig() {
   try { return JSON.parse(localStorage.getItem('wt_config') || 'null'); } catch { return null; }
 }
@@ -320,18 +518,40 @@ function saveConfig() {
   initSupabase(url, key);
 }
 function resetConfig() {
-  if (!confirm('Reset konfigurasi Supabase? Data di database tidak akan terhapus.')) return;
+  if (!confirm('Reset konfigurasi Supabase? Data di database tidak terhapus.')) return;
   localStorage.removeItem('wt_config');
   location.reload();
 }
 
-// ─── SUPABASE INIT ────────────────────────────────────────
+// ─── APP SETTINGS (target + notif) ───────────────────────────
+function loadAppSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem('wt_appsettings') || 'null');
+    if (s) appSettings = { ...appSettings, ...s };
+  } catch {}
+}
+function persistAppSettings() {
+  localStorage.setItem('wt_appsettings', JSON.stringify(appSettings));
+}
+
+// ─── EXERCISE CONFIG ──────────────────────────────────────────
+function loadExerciseConfig() {
+  try {
+    const ex = JSON.parse(localStorage.getItem('wt_exercises') || 'null');
+    if (ex && Array.isArray(ex) && ex.length >= 3) exercises = ex;
+  } catch {}
+}
+function persistExerciseConfig() {
+  localStorage.setItem('wt_exercises', JSON.stringify(exercises));
+}
+
+// ─── SUPABASE INIT ────────────────────────────────────────────
 async function initSupabase(url, key) {
   setStatus('syncing', 'menghubungkan...');
   try {
     sbClient = createClient(url, key);
     await loadAllFromDB();
-    await loadRepsFromDB();
+    await loadSettingsFromDB();
     setStatus('online', 'tersinkronisasi');
     hideLoading();
     render();
@@ -343,34 +563,42 @@ async function initSupabase(url, key) {
   }
 }
 
-async function ensureTable() {
-  // Cek apakah tabel sudah ada dengan mencoba query
-  const { error } = await supabase.from('workout_logs').select('id').limit(1);
-  if (error && error.code === '42P01') {
-    // Tabel belum ada — tampilkan pesan ke user
-    throw new Error('Tabel belum dibuat. Ikuti langkah setup SQL di bawah.');
-  }
-}
-
-// ─── DATABASE OPS ─────────────────────────────────────────
+// ─── DB: LOAD ALL LOGS ────────────────────────────────────────
 async function loadAllFromDB() {
+  // Load last 60 days for stats
+  const since = new Date();
+  since.setDate(since.getDate() - 59);
+  const sinceKey = dateKey(-59);
+
   const { data, error } = await sbClient
     .from('workout_logs')
-    .select('date_key, hour, jj, su, pu');
+    .select('date_key, hour, jj, su, pu, extras')
+    .gte('date_key', sinceKey);
   if (error) throw error;
+
   localCache = {};
   (data || []).forEach(row => {
     if (!localCache[row.date_key]) localCache[row.date_key] = {};
-    localCache[row.date_key][row.hour] = { jj: row.jj, su: row.su, pu: row.pu };
+    localCache[row.date_key][row.hour] = {
+      jj: !!row.jj, su: !!row.su, pu: !!row.pu,
+      extras: row.extras || {},
+    };
   });
 }
 
-async function upsertSlot(dateKey, hour, slot) {
+// ─── DB: UPSERT SLOT ──────────────────────────────────────────
+async function upsertSlot(dk, hour, entry) {
   setStatus('syncing', 'menyimpan...');
+  const row = {
+    date_key: dk, hour,
+    jj: !!entry.jj, su: !!entry.su, pu: !!entry.pu,
+  };
+  if (Object.keys(entry.extras || {}).length) row.extras = entry.extras;
+
   const { error } = await sbClient
     .from('workout_logs')
-    .upsert({ date_key: dateKey, hour: hour, jj: slot.jj, su: slot.su, pu: slot.pu },
-             { onConflict: 'date_key,hour' });
+    .upsert(row, { onConflict: 'date_key,hour' });
+
   if (error) {
     setStatus('error', 'gagal simpan');
     showToast('Gagal simpan: ' + error.message, true);
@@ -379,194 +607,596 @@ async function upsertSlot(dateKey, hour, slot) {
   }
 }
 
-async function loadRepsFromDB() {
-  const { data } = await sbClient.from('workout_settings').select('value').eq('key', 'reps').single();
-  if (data && data.value) {
-    reps = data.value;
-    document.getElementById('r-jj').value = reps.jj;
-    document.getElementById('r-su').value = reps.su;
-    document.getElementById('r-pu').value = reps.pu;
+// ─── DB: SETTINGS ─────────────────────────────────────────────
+async function loadSettingsFromDB() {
+  const { data } = await sbClient
+    .from('workout_settings')
+    .select('key, value');
+  if (!data) return;
+  for (const row of data) {
+    if (row.key === 'exercises' && Array.isArray(row.value) && row.value.length >= 3) {
+      exercises = row.value;
+      persistExerciseConfig();
+    }
+    if (row.key === 'app_settings' && row.value) {
+      appSettings = { ...appSettings, ...row.value };
+      persistAppSettings();
+    }
   }
 }
 
-async function saveRepsToDB(r) {
-  const { error } = await sbClient
-    .from('workout_settings')
-    .upsert({ key: 'reps', value: r }, { onConflict: 'key' });
-  if (error) showToast('Gagal simpan settings', true);
+async function saveSettingsToDB(key, value) {
+  if (!sbClient) return;
+  await sbClient.from('workout_settings')
+    .upsert({ key, value }, { onConflict: 'key' });
 }
 
-// ─── DATA HELPERS ─────────────────────────────────────────
-function dateKey(offset) {
-  const d = new Date(); d.setDate(d.getDate() + offset);
+// ─── CACHE HELPERS ────────────────────────────────────────────
+function getEntry(dk, h) {
+  if (!localCache[dk]) localCache[dk] = {};
+  if (!localCache[dk][h]) localCache[dk][h] = { jj:false, su:false, pu:false, extras:{} };
+  return localCache[dk][h];
+}
+
+function getComp(dk, h, slot) {
+  const e = localCache[dk]?.[h];
+  if (!e) return false;
+  if (slot < 3) return !!e[DB_COLS[slot]];
+  return !!(e.extras || {})[`ex${slot}`];
+}
+
+function setComp(dk, h, slot, val) {
+  const e = getEntry(dk, h);
+  if (slot < 3) e[DB_COLS[slot]] = val;
+  else {
+    if (!e.extras) e.extras = {};
+    e.extras[`ex${slot}`] = val;
+  }
+}
+
+function slotDone(dk, h) {
+  return exercises.every((_, i) => getComp(dk, h, i));
+}
+
+function countDone(offset) {
+  const dk = dateKey(offset);
+  return HOURS.filter(h => slotDone(dk, h)).length;
+}
+
+// ─── DATE HELPERS ─────────────────────────────────────────────
+function dateKey(offset = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
   return d.toISOString().slice(0, 10);
 }
 function formatDate(offset) {
-  const d = new Date(); d.setDate(d.getDate() + offset);
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
   if (offset === 0) return 'Hari ini';
   if (offset === -1) return 'Kemarin';
-  return d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+  return d.toLocaleDateString('id-ID', { weekday:'short', day:'numeric', month:'short' });
 }
-function getSlotLocal(offset, h) {
-  const k = dateKey(offset);
-  if (!localCache[k]) localCache[k] = {};
-  if (!localCache[k][h]) localCache[k][h] = { jj: false, su: false, pu: false };
-  return localCache[k][h];
-}
-function slotDone(offset, h) {
-  return EX_KEYS.every(k => getSlotLocal(offset, h)[k]);
-}
-function countDone(offset) {
-  return HOURS.filter(h => slotDone(offset, h)).length;
+function getDayOfWeek(dk) {
+  return new Date(dk + 'T00:00:00').getDay(); // 0=Sun
 }
 
-// ─── TOGGLE ───────────────────────────────────────────────
-async function toggleEx(h, ex) {
-  const k = dateKey(currentOffset);
-  const slot = getSlotLocal(currentOffset, h);
-  slot[ex] = !slot[ex];
-  render();  // update UI optimistik dulu
-  await upsertSlot(k, h, slot);
+// ─── DAILY TARGET ─────────────────────────────────────────────
+function getTarget(offsetOrDateKey) {
+  const dk = typeof offsetOrDateKey === 'number'
+    ? dateKey(offsetOrDateKey) : offsetOrDateKey;
+  const dow = getDayOfWeek(dk);
+  const isWeekend = dow === 0 || dow === 6;
+
+  if (appSettings.targetMode === 'weekdays' && isWeekend) return 0;
+  if (appSettings.targetMode === 'minimum') return appSettings.minimumSessions;
+  return HOURS.length;
 }
 
-// ─── BUILD UI ─────────────────────────────────────────────
-function buildHourGrid() {
+function isTargetMet(offset) {
+  const done = countDone(offset);
+  const target = getTarget(offset);
+  return target === 0 || done >= target;
+}
+
+// ─── TOGGLE EXERCISE ──────────────────────────────────────────
+async function toggleEx(h, slot) {
+  const dk = dateKey(currentOffset);
+  const cur = getComp(dk, h, slot);
+  setComp(dk, h, slot, !cur);
+  render();
+  if (sbClient) await upsertSlot(dk, h, getEntry(dk, h));
+}
+
+// ─── STREAK ───────────────────────────────────────────────────
+function calcStreak() {
+  let streak = 0;
+  for (let i = currentOffset; i > currentOffset - 365; i--) {
+    const t = getTarget(i);
+    if (t === 0) { streak++; continue; } // weekend-off day counts
+    if (countDone(i) >= t) streak++;
+    else break;
+  }
+  return streak;
+}
+
+// ─── RENDER: TODAY ────────────────────────────────────────────
+function render() {
+  const dk = dateKey(currentOffset);
   const curH = new Date().getHours();
+  const done = countDone(currentOffset);
+  const target = getTarget(currentOffset);
+  const total = HOURS.length;
+  const pct = target > 0 ? Math.min(100, Math.round(done / target * 100)) : 100;
+
+  document.getElementById('nav-date-lbl').textContent = formatDate(currentOffset);
+  document.getElementById('btn-next').disabled = currentOffset >= 0;
+
+  // Ring
+  const circ = 213.6;
+  document.getElementById('ring-prog').style.strokeDashoffset = circ - (circ * pct / 100);
+  document.getElementById('ring-pct').textContent = target === 0 ? '—' : pct + '%';
+  document.getElementById('ring-sub').textContent = done + '/' + (target || total);
+
+  // Hero text
+  const streak = calcStreak();
+  if (target === 0) {
+    document.getElementById('hero-big').textContent = 'Hari libur 😎';
+    document.getElementById('hero-sub').textContent = 'Tidak ada target hari ini';
+  } else if (pct >= 100) {
+    document.getElementById('hero-big').textContent = 'Target tercapai! 🎉';
+    document.getElementById('hero-sub').textContent = done + ' sesi selesai';
+  } else {
+    document.getElementById('hero-big').textContent = done + ' / ' + target + ' sesi';
+    document.getElementById('hero-sub').textContent = (target - done) + ' sesi lagi';
+  }
+  document.getElementById('hero-streak').textContent = 'streak ' + streak + ' hari 🔥';
+
+  const badge = document.getElementById('target-badge');
+  if (appSettings.targetMode === 'weekdays' && (getDayOfWeek(dk) === 0 || getDayOfWeek(dk) === 6)) {
+    badge.textContent = 'weekend off'; badge.className = 'target-badge weekend-off';
+  } else if (appSettings.targetMode === 'minimum') {
+    badge.textContent = 'min ' + appSettings.minimumSessions + ' sesi'; badge.className = 'target-badge';
+  } else { badge.textContent = ''; }
+
+  // Mini stats
+  let totalReps = 0;
+  HOURS.forEach(h => {
+    exercises.forEach((ex, i) => {
+      if (getComp(dk, h, i)) totalReps += ex.reps;
+    });
+  });
+  document.getElementById('s-reps').textContent = totalReps;
+
+  const today = new Date(); today.setDate(today.getDate() + currentOffset);
+  const dow = today.getDay();
+  const startOff = currentOffset - (dow === 0 ? 6 : dow - 1);
+  let weekSessions = 0;
+  for (let i = 0; i < 7; i++) weekSessions += countDone(startOff + i);
+  document.getElementById('s-week').textContent = weekSessions;
+
+  let monthSessions = 0;
+  for (let i = 0; i < 30; i++) monthSessions += countDone(currentOffset - i);
+  document.getElementById('s-month').textContent = monthSessions;
+
+  document.getElementById('hour-badge').textContent = done + '/' + total + ' selesai';
+
+  // Hour grid
+  buildHourGrid(dk, curH);
+
+  // Active stats page
+  const activePage = document.querySelector('.page.active')?.id;
+  if (activePage === 'page-stats') renderStats();
+}
+
+function buildHourGrid(dk, curH) {
   const grid = document.getElementById('hour-grid');
   grid.innerHTML = '';
   HOURS.forEach(h => {
-    const slot = getSlotLocal(currentOffset, h);
-    const done = slotDone(currentOffset, h);
+    const done = slotDone(dk, h);
     const isFuture = currentOffset === 0 && h > curH;
+    const isCurrent = currentOffset === 0 && h === curH;
     const card = document.createElement('div');
-    card.className = 'hour-card' + (done ? ' done' : '') + (isFuture ? ' future' : '');
+    card.className = 'hour-card' +
+      (done ? ' done' : '') +
+      (isFuture ? ' future' : '') +
+      (isCurrent ? ' current' : '');
+
     card.innerHTML = `<div class="hour-lbl"><span>${String(h).padStart(2,'0')}.00</span>${done ? '<div class="done-tick"></div>' : ''}</div>` +
-      EX_KEYS.map((k, i) => `
-        <div class="ex-row" onclick="toggleEx(${h},'${k}')">
-          <div class="cb ${slot[k] ? 'checked' : ''}"></div>
-          <span class="ex-name">${EX_NAMES[i]}</span>
-          <span class="ex-rep">${reps[k]}x</span>
-        </div>`).join('');
+      exercises.map((ex, i) => {
+        const checked = getComp(dk, h, i);
+        return `<div class="ex-row" onclick="toggleEx(${h},${i})">
+          <div class="cb${checked ? ' checked' : ''}"></div>
+          <span class="ex-name">${ex.icon} ${ex.name}</span>
+          <span class="ex-rep">${ex.reps}x</span>
+        </div>`;
+      }).join('');
     grid.appendChild(card);
   });
 }
 
-function updateStats() {
-  const done = countDone(currentOffset);
-  const total = HOURS.length;
-  const pct = Math.round(done / total * 100);
+// ─── RENDER: STATS ────────────────────────────────────────────
+function renderStats() {
+  // Summary cards
+  const streak = calcStreak();
+  document.getElementById('sum-streak').textContent = streak;
+  document.getElementById('sum-streak-sub').textContent = streak > 0 ? 'hari berturut' : 'mulai hari ini!';
 
-  document.getElementById('hero-big').textContent = done + ' / ' + total;
-  document.getElementById('ring-pct').textContent = pct + '%';
-  const circ = 201.1;
-  document.getElementById('ring-prog').style.strokeDashoffset = circ - (circ * pct / 100);
-
-  let totalReps = 0;
-  HOURS.forEach(h => {
-    const s = getSlotLocal(currentOffset, h);
-    EX_KEYS.forEach(k => { if (s[k]) totalReps += reps[k]; });
-  });
-  document.getElementById('s-reps').textContent = totalReps;
-
-  let streak = 0;
-  for (let i = currentOffset; i > currentOffset - 365; i--) {
-    if (countDone(i) > 0) streak++; else break;
-  }
-  document.getElementById('hero-streak').textContent = 'streak ' + streak + ' hari';
-
-  const today = new Date(); today.setDate(today.getDate() + currentOffset);
+  // Week pct
+  const today = new Date();
   const dow = today.getDay();
-  const startOff = currentOffset - (dow === 0 ? 6 : dow - 1);
-  let weekTotal = 0;
-  for (let i = 0; i < 7; i++) weekTotal += countDone(startOff + i);
-  document.getElementById('s-week').textContent = weekTotal;
-
-  let monthTotal = 0;
-  for (let i = 0; i < 30; i++) monthTotal += countDone(currentOffset - i);
-  document.getElementById('s-month').textContent = monthTotal;
-
-  document.getElementById('hour-badge').textContent = done + '/' + total + ' selesai';
-}
-
-function buildWeeklyChart() {
-  const days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-  const today = new Date(); today.setDate(today.getDate() + currentOffset);
-  const dow = today.getDay();
-  const startOff = currentOffset - (dow === 0 ? 6 : dow - 1);
-  let html = '';
+  const startOff = -(dow === 0 ? 6 : dow - 1);
+  let weekDone = 0, weekTarget = 0;
   for (let i = 0; i < 7; i++) {
     const off = startOff + i;
-    const done = countDone(off);
-    const pct = Math.round(done / HOURS.length * 100);
-    html += `<div class="bar-row"><span class="bar-lbl">${days[i]}</span><div class="bar-track"><div class="bar-fill ${pct < 20 ? 'low' : ''}" style="width:${pct}%"></div></div><span class="bar-val">${done}/${HOURS.length}</span></div>`;
+    const t = getTarget(off);
+    if (t > 0) { weekDone += Math.min(countDone(off), t); weekTarget += t; }
   }
-  document.getElementById('chart-area').innerHTML = html;
+  const weekPct = weekTarget > 0 ? Math.round(weekDone / weekTarget * 100) : 0;
+  document.getElementById('sum-week-pct').textContent = weekPct + '%';
+  document.getElementById('sum-week-sub').textContent = weekDone + '/' + weekTarget + ' sesi';
+
+  let monthSess = 0;
+  for (let i = 0; i < 30; i++) monthSess += countDone(-i);
+  document.getElementById('sum-month-sess').textContent = monthSess;
+  document.getElementById('sum-month-sub').textContent = '30 hari terakhir';
+
+  // Best day of week
+  const dowTotals = Array(7).fill(0);
+  const dowCounts = Array(7).fill(0);
+  for (let i = 0; i < 30; i++) {
+    const dk = dateKey(-i);
+    const d = new Date(dk + 'T00:00:00');
+    const dayDow = d.getDay();
+    const t = getTarget(-i);
+    if (t > 0) {
+      dowTotals[dayDow] += Math.min(countDone(-i) / t * 100, 100);
+      dowCounts[dayDow]++;
+    }
+  }
+  const dowAvgs = dowTotals.map((total, i) => dowCounts[i] > 0 ? total / dowCounts[i] : 0);
+  const bestDow = dowAvgs.indexOf(Math.max(...dowAvgs));
+  document.getElementById('sum-best-day').textContent = DOW_LABELS[bestDow];
+  document.getElementById('sum-best-sub').textContent = Math.round(dowAvgs[bestDow]) + '% avg 30 hari';
+
+  renderChartView(activeStatsView);
 }
 
-function buildMonthlyChart() {
-  let html = '';
-  for (let w = 3; w >= 0; w--) {
-    let total = 0;
-    for (let d = 0; d < 7; d++) total += countDone(currentOffset - (w * 7) - (6 - d));
-    const pct = Math.round(total / (7 * HOURS.length) * 100);
-    html += `<div class="bar-row"><span class="bar-lbl">M${4 - w}</span><div class="bar-track"><div class="bar-fill ${pct < 20 ? 'low' : ''}" style="width:${pct}%"></div></div><span class="bar-val">${pct}%</span></div>`;
-  }
-  document.getElementById('chart-area').innerHTML = html;
+function renderChartView(view) {
+  const area = document.getElementById('chart-area');
+  if (view === 'perex') renderPerExChart(area);
+  else if (view === 'hours') renderHoursChart(area);
+  else if (view === 'days') renderDaysChart(area);
+  else if (view === 'trend') renderTrendChart(area);
 }
 
-// ─── SETTINGS ─────────────────────────────────────────────
-async function saveReps() {
-  const jj = parseInt(document.getElementById('r-jj').value) || 10;
-  const su = parseInt(document.getElementById('r-su').value) || 10;
-  const pu = parseInt(document.getElementById('r-pu').value) || 10;
-  reps = { jj, su, pu };
-  showToast('Tersimpan: JJ ' + jj + 'x · SU ' + su + 'x · PU ' + pu + 'x');
-  if (sbClient) await saveRepsToDB(reps);
+// Per Exercise: last 7 days, per exercise slot
+function renderPerExChart(area) {
+  const days = 7;
+  const todayKey = dateKey(0);
+  let html = `<div class="chart-title">Penyelesaian per latihan (7 hari)</div>`;
+
+  exercises.forEach((ex, slot) => {
+    // max per day = HOURS.length
+    const dayData = [];
+    for (let i = days - 1; i >= 0; i--) {
+      const dk = dateKey(-i);
+      const done = HOURS.filter(h => getComp(dk, h, slot)).length;
+      dayData.push({ dk, done, isToday: dk === todayKey });
+    }
+    const maxVal = Math.max(...dayData.map(d => d.done), 1);
+
+    const bars = dayData.map(d => {
+      const h = Math.round((d.done / HOURS.length) * 34);
+      const cls = d.done === 0 ? 'zero' : d.isToday ? 'today' : '';
+      const dayLabel = new Date(d.dk + 'T00:00:00').toLocaleDateString('id-ID', { weekday:'short' }).slice(0,3);
+      return `<div class="mini-bar-col">
+        <div class="mini-bar-fill ${cls}" style="height:${Math.max(h,d.done>0?3:1)}px"></div>
+        <div class="mini-bar-lbl">${dayLabel}</div>
+      </div>`;
+    }).join('');
+
+    const totalWeek = dayData.reduce((a,d) => a + d.done, 0);
+    html += `<div class="ex-chart-block">
+      <div class="ex-chart-label">
+        <span class="icon">${ex.icon}</span>
+        <span>${ex.name}</span>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:auto">${totalWeek}/${days * HOURS.length} sesi</span>
+      </div>
+      <div class="mini-bars">${bars}</div>
+    </div>`;
+  });
+
+  area.innerHTML = html;
+}
+
+// Hourly completion rate over last 30 days
+function renderHoursChart(area) {
+  let html = `<div class="chart-title">Konsistensi per jam (30 hari terakhir)</div><div class="hour-heat">`;
+
+  HOURS.forEach(h => {
+    let done = 0, counted = 0;
+    for (let i = 0; i < 30; i++) {
+      const t = getTarget(-i);
+      if (t > 0) {
+        counted++;
+        if (slotDone(dateKey(-i), h)) done++;
+      }
+    }
+    const pct = counted > 0 ? Math.round(done / counted * 100) : 0;
+    const cls = pct >= 70 ? '' : pct >= 40 ? 'mid' : 'low';
+    html += `<div class="heat-row">
+      <span class="heat-lbl">${String(h).padStart(2,'0')}</span>
+      <div class="heat-track"><div class="heat-bar ${cls}" style="width:${pct}%"></div></div>
+      <span class="heat-pct">${pct}%</span>
+    </div>`;
+  });
+
+  html += '</div>';
+  area.innerHTML = html;
+}
+
+// Day of week performance
+function renderDaysChart(area) {
+  const todayDow = new Date().getDay();
+  const dowTotals = Array(7).fill(0);
+  const dowCounts = Array(7).fill(0);
+  for (let i = 0; i < 30; i++) {
+    const dk = dateKey(-i);
+    const t = getTarget(-i);
+    if (t > 0) {
+      const d = new Date(dk + 'T00:00:00').getDay();
+      dowTotals[d] += Math.min(countDone(-i) / t * 100, 100);
+      dowCounts[d]++;
+    }
+  }
+  const dowAvgs = dowTotals.map((total, i) => dowCounts[i] > 0 ? Math.round(total / dowCounts[i]) : 0);
+  const maxAvg = Math.max(...dowAvgs, 1);
+
+  let html = `<div class="chart-title">Rata-rata per hari (30 hari terakhir)</div><div class="dow-chart">`;
+  // Show Mon first: index 1..6,0
+  const order = [1,2,3,4,5,6,0];
+  order.forEach(d => {
+    const pct = dowAvgs[d];
+    const h = Math.round((pct / 100) * 74);
+    const isToday = d === todayDow;
+    const cls = pct === 0 ? 'zero' : isToday ? 'today-dow' : '';
+    html += `<div class="dow-col">
+      <div style="font-family:var(--mono);font-size:9px;color:var(--${pct>0?'accent':'muted2'});margin-bottom:2px">${pct}%</div>
+      <div class="dow-bar-wrap"><div class="dow-bar ${cls}" style="height:${Math.max(h,pct>0?3:1)}px"></div></div>
+      <span class="dow-lbl">${DOW_LABELS[d]}</span>
+    </div>`;
+  });
+  html += '</div>';
+  area.innerHTML = html;
+}
+
+// 30-day trend
+function renderTrendChart(area) {
+  const todayKey = dateKey(0);
+  let html = `<div class="chart-title">Tren penyelesaian 30 hari</div><div class="trend-bars">`;
+  const xLabels = [];
+
+  for (let i = 29; i >= 0; i--) {
+    const dk = dateKey(-i);
+    const t = getTarget(-i);
+    const done = countDone(-i);
+    const pct = t > 0 ? Math.min(100, Math.round(done / t * 100)) : (t === 0 ? 100 : 0);
+    const h = Math.round(pct / 100 * 72);
+    const isToday = dk === todayKey;
+    const cls = pct === 0 ? 'zero' : isToday ? 'today' : '';
+    html += `<div class="trend-col"><div class="trend-bar ${cls}" style="height:${Math.max(h,pct>0?2:1)}px"></div></div>`;
+
+    const d = new Date(dk + 'T00:00:00');
+    const showLabel = i % 5 === 0 || isToday;
+    xLabels.push({ label: showLabel ? d.getDate() : '', show: showLabel });
+  }
+  html += '</div><div class="trend-x-labels">';
+  xLabels.forEach(x => {
+    html += `<div class="trend-x-lbl${x.show ? ' show' : ''}">${x.label}</div>`;
+  });
+  html += '</div>';
+  area.innerHTML = html;
+}
+
+// ─── RENDER: SETTINGS ─────────────────────────────────────────
+function buildExEditList() {
+  const list = document.getElementById('ex-edit-list');
+  list.innerHTML = '';
+  exercises.forEach((ex, i) => {
+    const row = document.createElement('div');
+    row.className = 'ex-edit-row';
+    row.dataset.slot = ex.slot;
+    row.innerHTML = `
+      <input type="text" class="ex-icon-input" value="${ex.icon}" maxlength="2" title="Emoji ikon">
+      <input type="text" class="ex-name-input" value="${ex.name}" placeholder="Nama latihan">
+      <input type="number" class="rep-input" value="${ex.reps}" min="1" max="999" style="width:52px">
+      <button class="btn-del-ex" onclick="deleteExercise(${i})" ${i < 3 ? 'disabled title="3 latihan utama tidak bisa dihapus"' : ''}>✕</button>
+    `;
+    list.appendChild(row);
+  });
+  document.getElementById('btn-add-ex').disabled = exercises.length >= 6;
+}
+
+function addExercise() {
+  if (exercises.length >= 6) return;
+  const slot = exercises.length; // 3, 4, or 5
+  exercises.push({ slot, name: 'Latihan ' + (slot + 1), icon: '⭐', reps: 10 });
+  buildExEditList();
+}
+
+function deleteExercise(idx) {
+  if (idx < 3) return;
+  exercises.splice(idx, 1);
+  // Re-assign slots
+  exercises = exercises.map((ex, i) => ({ ...ex, slot: i }));
+  buildExEditList();
+}
+
+async function saveExercises() {
+  const rows = document.querySelectorAll('#ex-edit-list .ex-edit-row');
+  rows.forEach((row, i) => {
+    exercises[i].icon = row.querySelector('.ex-icon-input').value.trim() || '⭐';
+    exercises[i].name = row.querySelector('.ex-name-input').value.trim() || ('Latihan ' + (i+1));
+    exercises[i].reps = parseInt(row.querySelector('.rep-input').value) || 10;
+  });
+  persistExerciseConfig();
+  if (sbClient) await saveSettingsToDB('exercises', exercises);
+  showToast('Latihan tersimpan ✓');
   render();
 }
 
-// ─── NAV ──────────────────────────────────────────────────
-function changeDay(d) {
-  if (d > 0 && currentOffset >= 0) return;
-  currentOffset += d;
-  document.getElementById('btn-next').disabled = currentOffset >= 0;
+async function saveTargetSettings() {
+  appSettings.targetMode = document.getElementById('target-mode').value;
+  appSettings.minimumSessions = parseInt(document.getElementById('min-sessions').value) || 8;
+  persistAppSettings();
+  if (sbClient) await saveSettingsToDB('app_settings', appSettings);
+  showToast('Target tersimpan ✓');
   render();
 }
 
-function switchTab(t, btn) {
-  activeTab = t;
-  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  if (t === 'weekly') buildWeeklyChart(); else buildMonthlyChart();
+function onTargetModeChange() {
+  const mode = document.getElementById('target-mode').value;
+  document.getElementById('min-sess-row').style.display = mode === 'minimum' ? 'flex' : 'none';
 }
 
-function switchPage(p) {
-  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.bnav-item').forEach(el => el.classList.remove('active'));
-  document.getElementById('page-' + p).classList.add('active');
-  document.getElementById('bnav-' + p).classList.add('active');
-  if (p === 'stats') { if (activeTab === 'weekly') buildWeeklyChart(); else buildMonthlyChart(); }
-  if (p === 'settings') updateDBInfo();
+function loadSettingsUI() {
+  document.getElementById('target-mode').value = appSettings.targetMode;
+  document.getElementById('min-sessions').value = appSettings.minimumSessions;
+  document.getElementById('min-sess-row').style.display =
+    appSettings.targetMode === 'minimum' ? 'flex' : 'none';
+  buildExEditList();
+  updateNotifToggle();
+  updateDBInfo();
 }
 
+// ─── NOTIFICATIONS ────────────────────────────────────────────
+function updateNotifToggle() {
+  const t = document.getElementById('notif-toggle');
+  if (appSettings.notifEnabled && Notification.permission === 'granted') {
+    t.classList.add('on');
+  } else {
+    t.classList.remove('on');
+    appSettings.notifEnabled = false;
+  }
+}
+
+async function toggleNotification() {
+  if (appSettings.notifEnabled) {
+    appSettings.notifEnabled = false;
+    persistAppSettings();
+    updateNotifToggle();
+    showToast('Notifikasi dimatikan');
+    return;
+  }
+  // Request permission
+  if (Notification.permission === 'granted') {
+    appSettings.notifEnabled = true;
+    persistAppSettings();
+    updateNotifToggle();
+    showToast('Notifikasi aktif! ✓');
+  } else if (Notification.permission !== 'denied') {
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      appSettings.notifEnabled = true;
+      persistAppSettings();
+      updateNotifToggle();
+      showToast('Notifikasi aktif! ✓');
+    } else {
+      showToast('Izin notifikasi ditolak', true);
+    }
+  } else {
+    showToast('Notifikasi diblokir browser. Ubah di pengaturan browser.', true);
+  }
+}
+
+function grantNotif() {
+  document.getElementById('notif-prompt').classList.remove('show');
+  // Switch to settings and toggle
+  switchPage('settings');
+  toggleNotification();
+}
+function dismissNotifPrompt() {
+  document.getElementById('notif-prompt').classList.remove('show');
+  localStorage.setItem('wt_notif_dismissed', '1');
+}
+
+function buildSmartNotifMessage() {
+  const dk = dateKey(0);
+  const now = new Date();
+  const curH = now.getHours();
+
+  const doneHours = HOURS.filter(h => h < curH && slotDone(dk, h)).length;
+  const passedHours = HOURS.filter(h => h < curH).length;
+  const skippedHours = passedHours - doneHours;
+  const target = getTarget(0);
+  const done = countDone(0);
+  const remaining = target - done;
+
+  // Pilih pesan
+  if (curH === 21) {
+    if (remaining > 0) {
+      return { title: '⏰ Workout Tracker', body: `Hari hampir habis! Masih ${remaining} sesi lagi. Last call! 💪` };
+    }
+    return { title: '🎉 Workout Tracker', body: 'Keren! Target hari ini tercapai!' };
+  }
+  if (skippedHours >= 5) {
+    return { title: '🚨 Workout Tracker', body: `Sudah ${skippedHours} jam terlewat tanpa workout! Yuk sekarang! 💪` };
+  }
+  if (skippedHours >= 3) {
+    return { title: '⚠️ Workout Tracker', body: `${skippedHours} jam terlewat. Jangan kasih kendor, mulai lagi!` };
+  }
+  if (done >= target && target > 0) {
+    return { title: '✅ Workout Tracker', body: `Target tercapai! Tapi boleh lanjut lagi dong… 😄` };
+  }
+  const exNames = exercises.map(e => e.name).join(' · ');
+  return { title: `💪 ${String(curH).padStart(2,'0')}:00 — Workout!`, body: exNames };
+}
+
+let _lastNotifHour = -1;
+function checkAndFireNotif() {
+  if (!appSettings.notifEnabled) return;
+  if (Notification.permission !== 'granted') return;
+
+  const now = new Date();
+  const h = now.getHours();
+  const m = now.getMinutes();
+
+  if (m > 3) return;               // only within first 3 min of hour
+  if (h < 7 || h > 21) return;
+  if (h === _lastNotifHour) return; // already fired this hour
+
+  _lastNotifHour = h;
+  const { title, body } = buildSmartNotifMessage();
+  new Notification(title, { body, icon: '' });
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────
 function updateDBInfo() {
   const cfg = getConfig();
   const el = document.getElementById('db-info');
   if (cfg) {
-    el.innerHTML = `URL: <span style="color:var(--text)">${cfg.url}</span><br>Status: <span style="color:var(--accent)" id="db-status-txt">${document.getElementById('status-text').textContent}</span>`;
+    el.innerHTML = `URL: <span style="color:var(--text)">${cfg.url}</span><br>
+      Status: <span style="color:var(--accent)">${document.getElementById('status-text').textContent}</span>`;
   } else {
     el.textContent = 'Belum terkonfigurasi.';
   }
 }
 
-// ─── STATUS & TOAST ───────────────────────────────────────
-function setStatus(type, msg) {
-  const dot = document.getElementById('status-dot');
-  const txt = document.getElementById('status-text');
-  dot.className = 'status-dot ' + type;
-  txt.textContent = msg;
+function copySql() {
+  const sql = 'ALTER TABLE workout_logs\n  ADD COLUMN IF NOT EXISTS extras jsonb DEFAULT \'{}\';';
+  navigator.clipboard.writeText(sql).then(() => showToast('SQL disalin ✓'));
 }
 
+function clearData() {
+  if (!confirm('Hapus semua data dan konfigurasi lokal?')) return;
+  localStorage.clear();
+  location.reload();
+}
+
+function setStatus(type, msg) {
+  document.getElementById('status-dot').className = 'status-dot ' + type;
+  document.getElementById('status-text').textContent = msg;
+}
 function showToast(msg, isError = false) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -574,33 +1204,65 @@ function showToast(msg, isError = false) {
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 2800);
 }
-
 function hideLoading() {
   document.getElementById('loading-overlay').classList.add('hidden');
 }
 
-// ─── RENDER ───────────────────────────────────────────────
-function render() {
-  document.getElementById('nav-date-lbl').textContent = formatDate(currentOffset);
-  buildHourGrid();
-  updateStats();
-  const activePage = document.querySelector('.page.active')?.id;
-  if (activePage === 'page-stats') {
-    if (activeTab === 'weekly') buildWeeklyChart(); else buildMonthlyChart();
-  }
+// ─── PAGE / TAB SWITCHING ─────────────────────────────────────
+function switchPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  document.getElementById('bnav-' + p).classList.add('active');
+  if (p === 'stats') renderStats();
+  if (p === 'settings') loadSettingsUI();
 }
 
-// ─── EXPOSE TO WINDOW (required for inline onclick in module script) ──────────
+function switchStatsView(view, btn) {
+  activeStatsView = view;
+  document.querySelectorAll('.ctab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderChartView(view);
+}
+
+function changeDay(d) {
+  if (d > 0 && currentOffset >= 0) return;
+  currentOffset += d;
+  document.getElementById('btn-next').disabled = currentOffset >= 0;
+  render();
+}
+
+// ─── EXPOSE TO WINDOW ─────────────────────────────────────────
 window.saveConfig = saveConfig;
 window.resetConfig = resetConfig;
-window.switchTab = switchTab;
 window.switchPage = switchPage;
+window.switchStatsView = switchStatsView;
 window.changeDay = changeDay;
-window.saveReps = saveReps;
 window.toggleEx = toggleEx;
+window.addExercise = addExercise;
+window.deleteExercise = deleteExercise;
+window.saveExercises = saveExercises;
+window.saveTargetSettings = saveTargetSettings;
+window.onTargetModeChange = onTargetModeChange;
+window.toggleNotification = toggleNotification;
+window.grantNotif = grantNotif;
+window.dismissNotifPrompt = dismissNotifPrompt;
+window.copySql = copySql;
+window.clearData = clearData;
 
-// ─── BOOT ─────────────────────────────────────────────────
+// ─── BOOT ─────────────────────────────────────────────────────
 (async function boot() {
+  loadAppSettings();
+  loadExerciseConfig();
+
+  // Show notification prompt if never dismissed
+  if (!localStorage.getItem('wt_notif_dismissed') && Notification.permission === 'default') {
+    document.getElementById('notif-prompt').classList.add('show');
+  }
+
+  // Start hourly notif checker
+  setInterval(checkAndFireNotif, 60_000);
+
   const cfg = getConfig();
   if (!cfg) {
     hideLoading();
