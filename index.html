@@ -856,26 +856,6 @@ body {
   <div class="loading-text">memuat data...</div>
 </div>
 
-<!-- CONFIG OVERLAY -->
-<div class="config-overlay" id="config-overlay" style="display:none">
-  <div class="config-box">
-    <div class="config-box-icon">⚡</div>
-    <h2>Hubungkan Supabase</h2>
-    <p>Masukkan kredensial Supabase kamu. Cukup sekali — tersimpan di browser ini dan sync lintas perangkat.</p>
-    <div class="config-field">
-      <label>Project URL</label>
-      <input type="text" id="cfg-url" placeholder="https://xxxxxx.supabase.co">
-      <div class="config-hint">Project Settings → API → Project URL</div>
-    </div>
-    <div class="config-field">
-      <label>Anon Public Key</label>
-      <input type="text" id="cfg-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
-      <div class="config-hint">Project Settings → API → anon public</div>
-    </div>
-    <button class="btn-primary" onclick="saveConfig()">Sambungkan →</button>
-  </div>
-</div>
-
 <!-- NOTIFICATION BANNER -->
 <div class="notif-prompt" id="notif-prompt">
   <span>🔔 Izinkan notifikasi untuk reminder pintar tiap jam</span>
@@ -1087,17 +1067,9 @@ body {
     <div class="settings-label">Database</div>
     <div class="info-card">
       <div class="db-info-text" id="db-info">-</div>
-      <button class="btn-secondary" onclick="resetConfig()">Ganti konfigurasi Supabase</button>
-      <div style="margin-top:14px">
-        <p style="font-size:11px;color:var(--text2);margin-bottom:6px;line-height:1.6">
-          Untuk sync latihan ke-4+ lintas device, jalankan SQL ini di Supabase SQL Editor (cukup sekali):
-        </p>
-        <div class="sql-box">
-          <pre>ALTER TABLE workout_logs
-  ADD COLUMN IF NOT EXISTS extras jsonb DEFAULT '{}';</pre>
-        </div>
-        <button class="btn-secondary" style="margin-top:8px;font-size:11px" onclick="copySql()">Salin SQL</button>
-      </div>
+      <p style="font-size:11px;color:var(--text2);margin-top:10px;line-height:1.6">
+        Terhubung otomatis ke Firebase (Anonymous Auth) — tanpa konfigurasi manual. Data tersimpan di Cloud Firestore dan dibagikan lintas perangkat &amp; antar-aplikasi.
+      </p>
     </div>
     <button class="btn-danger" onclick="clearData()">Reset semua data lokal</button>
   </div>
@@ -1135,7 +1107,27 @@ body {
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, collection, doc, getDocs, setDoc, query, where, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+// ─── FIREBASE (project lari101, shared with the other tracker repo) ─────
+const firebaseConfig = {
+  apiKey: "AIzaSyAjpvTA36vSdPoFMzTCjf6XNu6lHEsVgkk",
+  authDomain: "lari101.firebaseapp.com",
+  projectId: "lari101",
+  storageBucket: "lari101.firebasestorage.app",
+  messagingSenderId: "225754801631",
+  appId: "1:225754801631:web:7c073b1f174cf9bbac106a"
+};
+const fbApp = initializeApp(firebaseConfig);
+const fbAuth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+// SHARED DATA NAMESPACE — must be identical in both repos:
+//   shared/main/workout_logs/{date_key}_{hour}  and  shared/main/settings/{docId}
+const LOGS_COL = collection(db, 'shared', 'main', 'workout_logs');
+const SETTINGS_COL = collection(db, 'shared', 'main', 'settings');
+const logId = (dk, hour) => `${dk}_${hour}`;
 
 // ─── CONSTANTS ────────────────────────────────────────────────
 const HOURS = [];
@@ -1144,7 +1136,6 @@ const DB_COLS = ['jj','su','pu'];
 const DOW_LABELS = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
 
 // ─── STATE ────────────────────────────────────────────────────
-let sbClient = null;
 let currentOffset = 0;
 let activeStatsView = 'perex';
 
@@ -1191,23 +1182,7 @@ function toggleTheme() {
 window.toggleTheme = toggleTheme;
 
 // ─── CONFIG ───────────────────────────────────────────────────
-function getConfig() {
-  try { return JSON.parse(localStorage.getItem('wt_config') || 'null'); } catch { return null; }
-}
-function saveConfig() {
-  const url = document.getElementById('cfg-url').value.trim();
-  const key = document.getElementById('cfg-key').value.trim();
-  if (!url || !key) { showToast('URL dan key wajib diisi', true); return; }
-  if (!url.startsWith('https://')) { showToast('URL harus diawali https://', true); return; }
-  localStorage.setItem('wt_config', JSON.stringify({ url, key }));
-  document.getElementById('config-overlay').style.display = 'none';
-  initSupabase(url, key);
-}
-function resetConfig() {
-  if (!confirm('Reset konfigurasi Supabase? Data di database tidak terhapus.')) return;
-  localStorage.removeItem('wt_config');
-  location.reload();
-}
+// (Supabase connection config removed — Firebase connects automatically.)
 
 // ─── APP SETTINGS ─────────────────────────────────────────────
 function loadAppSettings() {
@@ -1231,11 +1206,11 @@ function persistExerciseConfig() {
   localStorage.setItem('wt_exercises', JSON.stringify(exercises));
 }
 
-// ─── SUPABASE INIT ────────────────────────────────────────────
-async function initSupabase(url, key) {
+// ─── FIREBASE INIT (Anonymous Auth, auto-connect) ─────────────
+async function initFirebase() {
   setStatus('syncing', 'menghubungkan...');
   try {
-    sbClient = createClient(url, key);
+    await signInAnonymously(fbAuth);
     await loadAllFromDB();
     await loadSettingsFromDB();
     setStatus('online', 'tersinkronisasi');
@@ -1252,22 +1227,11 @@ async function initSupabase(url, key) {
 // ─── DB: LOAD LOGS ────────────────────────────────────────────
 async function loadAllFromDB() {
   const sinceKey = dateKey(-59);
-  let data, error;
-  ({ data, error } = await sbClient
-    .from('workout_logs')
-    .select('date_key, hour, jj, su, pu, extras')
-    .gte('date_key', sinceKey));
-
-  if (error && error.message && error.message.includes('extras')) {
-    ({ data, error } = await sbClient
-      .from('workout_logs')
-      .select('date_key, hour, jj, su, pu')
-      .gte('date_key', sinceKey));
-  }
-  if (error) throw error;
+  const snap = await getDocs(query(LOGS_COL, where('date_key', '>=', sinceKey)));
 
   localCache = {};
-  (data || []).forEach(row => {
+  snap.forEach(d => {
+    const row = d.data();
     if (!localCache[row.date_key]) localCache[row.date_key] = {};
     localCache[row.date_key][row.hour] = {
       jj: !!row.jj, su: !!row.su, pu: !!row.pu,
@@ -1282,35 +1246,33 @@ async function upsertSlot(dk, hour, entry) {
   const row = { date_key: dk, hour, jj: !!entry.jj, su: !!entry.su, pu: !!entry.pu };
   if (Object.keys(entry.extras || {}).length) row.extras = entry.extras;
 
-  const { error } = await sbClient
-    .from('workout_logs')
-    .upsert(row, { onConflict: 'date_key,hour' });
-
-  if (error) {
+  try {
+    await setDoc(doc(LOGS_COL, logId(dk, hour)), { ...row, created_at: serverTimestamp() }, { merge: true });
+    setStatus('online', 'tersinkronisasi');
+  } catch (error) {
     setStatus('error', 'gagal simpan');
     showToast('Gagal simpan: ' + error.message, true);
-  } else {
-    setStatus('online', 'tersinkronisasi');
   }
 }
 
 // ─── DB: SETTINGS ─────────────────────────────────────────────
 async function loadSettingsFromDB() {
-  const { data } = await sbClient.from('workout_settings').select('key, value');
-  if (!data) return;
-  for (const row of data) {
-    if (row.key === 'exercises' && Array.isArray(row.value) && row.value.length >= 3) {
-      exercises = row.value; persistExerciseConfig();
+  const snap = await getDocs(SETTINGS_COL);
+  snap.forEach(d => {
+    const value = d.data().value;
+    if (d.id === 'exercises' && Array.isArray(value) && value.length >= 3) {
+      exercises = value; persistExerciseConfig();
     }
-    if (row.key === 'app_settings' && row.value) {
-      appSettings = { ...appSettings, ...row.value }; persistAppSettings();
+    if (d.id === 'app_settings' && value) {
+      appSettings = { ...appSettings, ...value }; persistAppSettings();
     }
-  }
+  });
 }
 
 async function saveSettingsToDB(key, value) {
-  if (!sbClient) return;
-  await sbClient.from('workout_settings').upsert({ key, value }, { onConflict: 'key' });
+  try {
+    await setDoc(doc(SETTINGS_COL, key), { value }, { merge: true });
+  } catch (e) {}
 }
 
 // ─── CACHE HELPERS ────────────────────────────────────────────
@@ -1370,7 +1332,7 @@ async function toggleEx(h, slot) {
   const cur = getComp(dk, h, slot);
   setComp(dk, h, slot, !cur);
   render();
-  if (sbClient) await upsertSlot(dk, h, getEntry(dk, h));
+  await upsertSlot(dk, h, getEntry(dk, h));
 }
 
 // ─── STREAK ───────────────────────────────────────────────────
@@ -1669,7 +1631,7 @@ async function saveExercises() {
     exercises[i].reps = parseInt(row.querySelector('.rep-input').value) || 10;
   });
   persistExerciseConfig();
-  if (sbClient) await saveSettingsToDB('exercises', exercises);
+  await saveSettingsToDB('exercises', exercises);
   showToast('Latihan tersimpan ✓');
   render();
 }
@@ -1678,7 +1640,7 @@ async function saveTargetSettings() {
   appSettings.targetMode = document.getElementById('target-mode').value;
   appSettings.minimumSessions = parseInt(document.getElementById('min-sessions').value) || 8;
   persistAppSettings();
-  if (sbClient) await saveSettingsToDB('app_settings', appSettings);
+  await saveSettingsToDB('app_settings', appSettings);
   showToast('Target tersimpan ✓');
   render();
 }
@@ -1774,17 +1736,9 @@ function checkAndFireNotif() {
 
 // ─── HELPERS ──────────────────────────────────────────────────
 function updateDBInfo() {
-  const cfg = getConfig();
   const el = document.getElementById('db-info');
-  if (cfg) {
-    el.innerHTML = `URL: <span style="color:var(--text)">${cfg.url}</span><br>Status: <span style="color:var(--accent)">${document.getElementById('status-text').textContent}</span>`;
-  } else {
-    el.textContent = 'Belum terkonfigurasi.';
-  }
-}
-function copySql() {
-  const sql = 'ALTER TABLE workout_logs\n  ADD COLUMN IF NOT EXISTS extras jsonb DEFAULT \'{}\';';
-  navigator.clipboard.writeText(sql).then(() => showToast('SQL disalin ✓'));
+  const status = document.getElementById('status-text').textContent;
+  el.innerHTML = `Firebase: <span style="color:var(--text)">lari101</span> · Cloud Firestore<br>Status: <span style="color:var(--accent)">${status}</span>`;
 }
 function clearData() {
   if (!confirm('Hapus semua data dan konfigurasi lokal?')) return;
@@ -1826,8 +1780,6 @@ function changeDay(d) {
 }
 
 // ─── EXPOSE TO WINDOW ─────────────────────────────────────────
-window.saveConfig = saveConfig;
-window.resetConfig = resetConfig;
 window.switchPage = switchPage;
 window.switchStatsView = switchStatsView;
 window.changeDay = changeDay;
@@ -1840,7 +1792,6 @@ window.onTargetModeChange = onTargetModeChange;
 window.toggleNotification = toggleNotification;
 window.grantNotif = grantNotif;
 window.dismissNotifPrompt = dismissNotifPrompt;
-window.copySql = copySql;
 window.clearData = clearData;
 
 // ─── BOOT ─────────────────────────────────────────────────────
@@ -1854,14 +1805,8 @@ window.clearData = clearData;
   }
   setInterval(checkAndFireNotif, 60_000);
 
-  const cfg = getConfig();
-  if (!cfg) {
-    hideLoading();
-    document.getElementById('config-overlay').style.display = 'flex';
-    render();
-  } else {
-    await initSupabase(cfg.url, cfg.key);
-  }
+  // Firebase connects automatically via Anonymous Auth — no manual config needed.
+  await initFirebase();
 })();
 </script>
 </body>
